@@ -1,0 +1,51 @@
+/* =========================================
+   SPA theme tokens — single source of truth
+   ========================================= */
+:root {
+    /* Surfaces */
+    --paper: #F2EFE6;
+    --paper-deep: #E8E5DB;
+    --ink: #131A19;
+    --ink-faint: #131A1926;
+
+    /* Accents */
+    --accent: #087F83;
+    --accent-bright: #65BFC0;
+    --accent-soft: #83C8C4;
+    --acid: #E5D995;
+    --muted: #77817C;
+
+    /* Status */
+    --danger: #A63A32;
+    --danger-soft: #A63A3214;
+
+    /* Terminal */
+    --terminal: #F7F5EF;
+    --terminal-line: #DAD6CA;
+    --terminal-border: #C8C4B8;
+    --terminal-text: #131A19;
+    --terminal-muted: #77817C;
+    --terminal-dim: #A9A49A;
+
+    /* Decorative dot grids */
+    --dot-ink: #131A1914;
+    --dot-light: #ffffff0A;
+}
+
+/* Hard-edged shadows used across the landing page */
+.shadow-ink {
+    box-shadow: 5px 5px 0 0 var(--ink);
+}
+
+.shadow-ink:hover {
+    box-shadow: 3px 3px 0 0 var(--ink);
+}
+
+.shadow-ink-sm {
+    box-shadow: 3px 3px 0 0 var(--ink);
+}
+
+.shadow-ink-lg {
+    box-shadow: 10px 10px 0 0 var(--ink);
+}
+

@@ -39,8 +39,8 @@ services:
       nofile:
         soft: 100000
         hard: 100000
-    ports:
-      - "${BIND_HOST:-0.0.0.0}:${SERVER_PORT:-8080}:8080"
+    expose:
+      - "8080"
     volumes:
       # Local directory mapping for easy migration
       - ./data:/app/data:Z
@@ -299,6 +299,37 @@ services:
       timeout: 5s
       retries: 5
       start_period: 5s
+  # ===========================================================================
+  # Nginx - Frontend + API Gateway
+  # ===========================================================================
+  nginx:
+    image: nginx:1.30.9-alpine
+    container_name: sub2api-nginx
+    restart: unless-stopped
+
+    security_opt:
+      - no-new-privileges:true
+
+    ports:
+      - 80:80
+
+    volumes:
+      - ./spa/html:/var/spa/html
+      - ./spa/nginx/default.conf:/etc/nginx/conf.d/default.conf
+
+    depends_on:
+      sub2api:
+        condition: service_healthy
+
+    networks:
+      - sub2api-network
+
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "5", "-O", "/dev/null", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
 
 # =============================================================================
 # Networks

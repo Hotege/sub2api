@@ -1,0 +1,137 @@
+/* =========================================
+   Console drawer motion
+   One class on the drawer container drives both
+   layers, so the animation never depends on a
+   utility class being generated at runtime.
+   ========================================= */
+.console-drawer-overlay {
+    transition: opacity 240ms ease-out;
+}
+
+.console-drawer-panel {
+    transition: transform 300ms cubic-bezier(0.22, 0.9, 0.28, 1), box-shadow 200ms ease-out;
+}
+
+.console-drawer-closed .console-drawer-overlay {
+    opacity: 0;
+}
+
+/* The panel's hard shadow is offset to the right, so leaving it on while the
+   panel sits off-canvas paints a dark strip at the left edge of the viewport. */
+.console-drawer-closed .console-drawer-panel {
+    transform: translateX(-100%);
+    box-shadow: none;
+}
+
+/* Nav entries ease in slightly behind the panel. */
+.console-drawer-panel .console-nav-item {
+    transition: opacity 240ms ease-out, transform 240ms ease-out;
+}
+
+.console-drawer-closed .console-drawer-panel .console-nav-item {
+    opacity: 0;
+    transform: translateX(-10px);
+}
+
+/* Console controls are scoped so the landing and login pages keep their own layout. */
+.c-shell { max-width: 96rem; }
+.console-ui { min-width: 0; color: var(--ink); font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.console-ui :where(h1,h2,h3,h4) { font-weight: 850; line-height: 1.25; letter-spacing: -.025em; }
+.console-ui h1 { font-size: clamp(1.45rem, 2.3vw, 2rem); }
+.console-ui h2 { font-size: 1.15rem; }
+.console-ui h3 { font-size: 1rem; }
+.console-ui :where(pre,code) { font: 12px/1.7 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.console-ui pre { padding: 1rem; background: var(--terminal); color: var(--terminal-text); max-height: 50vh; overflow: auto; }
+.console-ui :where(button,summary,select) { cursor: pointer; }
+.console-ui :disabled { opacity: .55; cursor: not-allowed; }
+.console-ui :focus-visible { outline: 3px solid var(--accent-bright); outline-offset: 2px; }
+.c-stack, .c-grid, .c-form, .c-field { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.c-stack > *, .c-grid > *, .c-form > *, .c-row > * { min-width: 0; max-width: 100%; }
+.c-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.c-form { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.c-field { gap: .35rem; font-size: .82rem; font-weight: 600; }
+.c-wide { grid-column: 1 / -1; }
+.c-row, .c-actions, .c-heading, .c-tabs { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; min-width: 0; }
+form.c-row { align-items: end; }
+.c-actions { gap: .45rem; }
+.c-heading { justify-content: space-between; border-bottom: 2px solid var(--ink); padding-bottom: 1rem; }
+.c-heading .c-muted { margin-top: .35rem; }
+.c-card, .c-table-wrap, .c-dialog, .c-toast {
+    color: var(--ink); background: var(--paper); border: 2px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink); min-width: 0;
+}
+.c-card { padding: clamp(.85rem, 2vw, 1.3rem); }
+.c-stat { font: 750 clamp(1.35rem, 2.2vw, 1.9rem)/1.35 ui-monospace, monospace; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.c-muted, .c-details dt { font-size: .8rem; font-weight: 450; color: color-mix(in srgb, var(--muted), var(--ink) 30%); }
+.c-error { padding: .65rem .85rem; color: var(--danger); background: var(--danger-soft); border-left: 3px solid var(--danger); white-space: pre-wrap; }
+.c-empty { padding: 2rem; text-align: center; }
+.c-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: .5rem .85rem;
+    background: var(--paper); color: var(--ink); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+    font-size: .82rem; font-weight: 700; line-height: 1.4; text-decoration: none; cursor: pointer;
+}
+.c-btn.primary { background: var(--accent); color: white; }
+.c-btn.danger { color: var(--danger); border-color: var(--danger); box-shadow: 2px 2px 0 var(--danger); }
+.c-btn.small, .c-table .c-btn { padding: .32rem .55rem; font-size: .75rem; box-shadow: 1px 1px currentColor; }
+.c-btn:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+.c-btn.danger:hover:not(:disabled) { background: var(--danger); }
+.c-btn:active:not(:disabled) { transform: translate(1px,1px); box-shadow: none; }
+.console-ui :where(input:not([type=radio],[type=checkbox],[type=range],[type=color]),textarea,select), .c-input {
+    min-width: 0; max-width: 100%; min-height: 2.35rem; padding: .45rem .55rem; border: 1.5px solid var(--ink);
+    border-radius: 0; background-color: var(--terminal); color: var(--ink); font-size: .85rem; line-height: 1.4;
+}
+.console-ui :where(input,select,textarea) { accent-color: var(--accent); font-weight: 450; }
+.console-ui :where(input[type=radio],input[type=checkbox]) { width: 1rem; height: 1rem; vertical-align: middle; }
+.console-ui :where(textarea,select[multiple]) { display: block; width: 100%; min-height: 6rem; resize: vertical; }
+.console-ui :where(.c-row > input[type=search],.c-row > input[type=text]) { flex: 1 1 10rem; }
+.c-row > select { max-width: min(100%, 18rem); }
+.c-tabs { gap: 0; border-bottom: 2px solid var(--ink); }
+.c-tabs button { padding: .6rem .85rem; font-weight: 700; }
+.c-tabs button:hover { background: var(--acid); }
+.c-tabs button[aria-pressed=true] { color: var(--paper); background: var(--ink); }
+.c-table-wrap { overflow: auto; width: 100%; overscroll-behavior-inline: contain; }
+.c-table { width: 100%; border-collapse: collapse; font-size: .8rem; text-align: left; font-variant-numeric: tabular-nums; }
+.c-table :is(th,td) { padding: .7rem .8rem; max-width: 24rem; vertical-align: middle; }
+.c-table th { background: var(--paper-deep); border-bottom: 2px solid var(--ink); white-space: nowrap; }
+.c-table td { border-bottom: 1px solid var(--ink-faint); overflow-wrap: break-word; word-break: normal; }
+.c-table .c-actions { min-width: max-content; }
+.c-table tr:last-child td { border-bottom: none; }
+.c-table tbody tr:hover { background: color-mix(in srgb, var(--acid) 30%, transparent); }
+.c-pager { justify-content: flex-end; font-size: .78rem; font-variant-numeric: tabular-nums; }
+.c-pager > span { margin-right: auto; }
+.c-pager input[type=number] { width: 4.4rem; }
+.c-pager :is(input,select) { min-height: 1.9rem; padding: .25rem .45rem; }
+.c-badge { display: inline-block; font-size: .72rem; font-weight: 700; border: 1px solid; padding: .08rem .4rem; white-space: nowrap; background: var(--paper-deep); }
+.c-badge.good { color: var(--accent); background: var(--terminal); }
+.c-badge.bad { color: var(--danger); background: var(--danger-soft); }
+.c-progress { height: .6rem; border: 1px solid var(--ink); background: var(--paper-deep); overflow: hidden; }
+.c-progress > div { height: 100%; background: var(--accent); }
+.c-details > div { display: grid; grid-template-columns: minmax(6rem, 28%) 1fr; gap: .65rem; padding: .55rem 0; border-bottom: 1px solid var(--ink-faint); }
+.c-details dd { min-width: 0; white-space: pre-wrap; }
+.c-dialog { width: min(42rem, 94vw); max-height: 90dvh; margin: auto; padding: 0; box-shadow: 7px 7px var(--ink); }
+.c-dialog.is-wide { width: min(68rem, 94vw); }
+.c-dialog::backdrop { background: rgb(19 26 25 / 48%); }
+.c-dialog > .c-heading, .c-dialog > footer { position: sticky; z-index: 1; padding: 1rem 1.2rem; background: var(--paper); }
+.c-dialog > .c-heading { top: 0; }
+.c-dialog > footer { bottom: 0; justify-content: flex-end; border-top: 2px solid var(--ink); }
+.c-dialog-content { padding: 1.25rem; }
+body:has(dialog.c-dialog[open]) { overflow: hidden; }
+.c-toast { position: fixed; bottom: 1.5rem; right: 1.5rem; max-width: min(26rem, 90vw); z-index: 100; padding: .8rem 1rem; font-size: .9rem; background: var(--acid); overflow-wrap: anywhere; }
+.c-toast.error { color: white; background: var(--danger); }
+@media (max-width: 640px) {
+    .c-form { grid-template-columns: minmax(0,1fr); }
+    .c-actions { gap: .5rem; }
+    .c-row > .c-field { flex: 1 1 100%; }
+    .c-pager { justify-content: flex-start; }
+    .c-heading { align-items: flex-start; }
+    .c-dialog-content { padding: .9rem; }
+    .c-details > div { grid-template-columns: 1fr; gap: .15rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .console-drawer-overlay,
+    .console-drawer-panel,
+    .console-drawer-panel .console-nav-item {
+        transition-duration: 1ms;
+    }
+}
