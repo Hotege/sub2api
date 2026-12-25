@@ -23,12 +23,12 @@ export default {
             const s = this.stats;
             const u = this.consoleState.user;
             return [
-                ['账户余额', '$' + formatMoney(u.balance), `冻结 $${formatMoney(u.frozen_balance)} · 并发 ${u.concurrency}`],
+                ['账户余额', '¥' + formatMoney(u.balance), `冻结 ¥${formatMoney(u.frozen_balance)} · 并发 ${u.concurrency}`],
                 ['可用密钥', `${s.active_api_keys} / ${s.total_api_keys}`, '已启用 / 全部'],
                 ['今日请求', formatNumber(s.today_requests), `累计 ${formatNumber(s.total_requests)} 次`],
                 ['今日 Token', formatTokens(s.today_tokens), `累计 ${formatTokens(s.total_tokens)}`],
-                ['今日扣费', '$' + formatCost(s.today_actual_cost), `标准计费 $${formatCost(s.today_cost)}`],
-                ['累计扣费', '$' + formatCost(s.total_actual_cost), `标准计费 $${formatCost(s.total_cost)}`],
+                ['今日扣费', '¥' + formatCost(s.today_actual_cost), `标准计费 ¥${formatCost(s.today_cost)}`],
+                ['累计扣费', '¥' + formatCost(s.total_actual_cost), `标准计费 ¥${formatCost(s.total_cost)}`],
                 ['近 5 分钟 · RPM', formatNumber(s.rpm), `每分钟 ${formatTokens(s.tpm)} Token`],
                 ['平均耗时', formatDuration(s.average_duration_ms), `今日输入 ${formatTokens(s.today_input_tokens)} · 输出 ${formatTokens(s.today_output_tokens)}`]
             ];
@@ -93,7 +93,7 @@ export default {
                 <details v-if="quotaRows.length" class="c-card">
                     <summary class="cursor-pointer font-bold">平台限额</summary>
                     <div v-for="q in quotaRows" :key="q.platform+q.label" class="mt-3">
-                        {{ q.platform }} · {{ q.label }}额度 {{ '$' + cost(q.used) }} / {{ '$' + cost(q.limit) }}
+                        {{ q.platform }} · {{ q.label }}额度 ¥{{ cost(q.used) }} / ¥{{ cost(q.limit) }}
                         <small v-if="q.resets">{{ time(q.resets) }} 重置</small>
                         <progress-bar :value="q.used" :max="q.limit" />
                     </div>

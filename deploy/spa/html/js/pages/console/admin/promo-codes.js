@@ -52,7 +52,7 @@ export default {
                 <select v-model="filters.status" aria-label="状态"><option value="">所有状态</option><option value="active">启用</option><option value="disabled">停用</option></select>
             </template>
             <template #cell-code="{row}"><strong>{{ row.code }}</strong> <copy-button :text="row.code" /></template>
-            <template #cell-bonus_amount="{value}">{{ money(value) }} USD</template>
+            <template #cell-bonus_amount="{value}">¥{{ money(value) }}</template>
             <template #cell-used_count="{row}">{{ row.used_count }} / {{ row.max_uses || '不限' }}</template>
             <template #cell-status="{row}"><status-badge :status="row.status" :label="row.status === 'active' ? '启用' : '停用'" /></template>
             <template #cell-expires_at="{value}">{{ value ? time(value) : '永久' }}</template>
@@ -66,7 +66,7 @@ export default {
         <c-modal v-if="dialog==='edit'" :title="current.id ? '编辑优惠码' : '新增优惠码'" @close="!busy && (dialog='')">
             <form class="c-form" @submit.prevent="save">
                 <label class="c-field c-wide">优惠码<input v-model.trim="form.code" :required="!!current.id" placeholder="留空自动生成"></label>
-                <label class="c-field">赠送余额（美元）<input v-model.number="form.bonus_amount" type="number" min="0.01" step="0.01" required></label>
+                <label class="c-field">赠送余额（¥）<input v-model.number="form.bonus_amount" type="number" min="0.01" step="0.01" required></label>
                 <label class="c-field">使用上限（0 不限）<input v-model.number="form.max_uses" type="number" min="0" required></label>
                 <label class="c-field c-wide">到期时间（留空永久）<input v-model="form.expires_at" type="datetime-local" step="1"></label>
                 <label class="c-field c-wide">备注<textarea v-model.trim="form.notes"></textarea></label>
@@ -76,7 +76,7 @@ export default {
         <c-modal v-if="dialog==='usages'" :title="current.code" @close="dialog=''">
             <resource-page title="使用记录" :columns="usageColumns" :load="usages">
                 <template #cell-user_id="{row}">{{ row.user?.email || row.user?.username || row.user_id }}</template>
-                <template #cell-bonus_amount="{value}">{{ money(value) }} USD</template>
+                <template #cell-bonus_amount="{value}">¥{{ money(value) }}</template>
                 <template #cell-used_at="{value}">{{ time(value) }}</template>
             </resource-page>
         </c-modal>`

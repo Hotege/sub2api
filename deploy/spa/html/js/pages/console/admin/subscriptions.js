@@ -5,7 +5,7 @@ import { groupAdminMixin } from '../../../components/console/group-form.js';
 
 const columns = [
     { key: 'id', label: 'ID' }, { key: 'user', label: '用户' }, { key: 'group', label: '分组' },
-    { key: 'usage', label: '已用额度 / USD' }, { key: 'status', label: '状态' },
+    { key: 'usage', label: '已用额度' }, { key: 'status', label: '状态' },
     { key: 'expires_at', label: '到期时间', sortable: true }, { key: 'created_at', label: '创建时间', sortable: true }
 ];
 const windows = { daily: '日', weekly: '周', monthly: '月' };
@@ -111,7 +111,7 @@ export default {
             </template>
             <template #cell-user="{row}">{{row.user?.email || row.user?.username}} <span class="c-muted">#{{row.user_id}}</span></template>
             <template #cell-group="{row}">{{row.group?.name || '#'+row.group_id}}</template>
-            <template #cell-usage="{row}"><p v-for="(name,k) in windows">{{name}} {{cost(row[k+'_usage_usd'])}} / {{row.group?.[k+'_limit_usd'] ?? '不限'}}</p></template>
+            <template #cell-usage="{row}"><p v-for="(name,k) in windows">{{name}} ¥{{cost(row[k+'_usage_usd'])}} / {{row.group?.[k+'_limit_usd'] == null ? '不限' : '¥'+row.group[k+'_limit_usd']}}</p></template>
             <template #cell-status="{row}"><status-badge :status="row.status"/></template>
             <template #cell-expires_at="{value}">{{value ? date(value) : '长期有效'}}</template><template #cell-created_at="{value}">{{date(value)}}</template>
             <template #row-actions="{row}">
@@ -125,7 +125,7 @@ export default {
             <div v-else-if="modal==='progress'" class="c-stack">
                 <detail-panel :items="[{label:'用户',value:target.user?.email || target.user_id},{label:'分组',value:target.group?.name || target.group_id},{label:'开始时间',value:date(target.starts_at)},{label:'到期时间',value:date(target.expires_at)},{label:'备注',value:target.notes}]"/>
                 <section v-for="(name,key) in windows" class="c-card c-stack">
-                    <strong>{{name}}额度 · {{cost(target[key+'_usage_usd'])}} / {{target.group?.[key+'_limit_usd'] ?? '不限'}} USD</strong>
+                    <strong>{{name}}额度 · ¥{{cost(target[key+'_usage_usd'])}} / {{target.group?.[key+'_limit_usd'] == null ? '不限' : '¥'+target.group[key+'_limit_usd']}}</strong>
                     <template v-if="progress?.[key]"><progress-bar :value="progress[key].used_usd" :max="progress[key].limit_usd"/><p class="c-muted">重置时间 {{date(progress[key].resets_at)}}</p></template>
                 </section>
             </div>

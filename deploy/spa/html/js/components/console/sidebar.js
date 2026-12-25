@@ -30,7 +30,7 @@ export default {
             if (this.balance === null || this.balance === undefined || this.balance === '') {
                 return '';
             }
-            return `$${formatMoney(this.balance)}`;
+            return `¥${formatMoney(this.balance)}`;
         },
 
         rows() {

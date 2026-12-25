@@ -5,7 +5,7 @@ const types = { balance: '余额', concurrency: '并发', subscription: '订阅'
 function amount(row) {
     if (row.type === 'subscription') return [row.group?.name, row.validity_days ? `${row.validity_days} 天` : '订阅'].filter(Boolean).join(' · ');
     if (row.type?.includes('concurrency')) return `${row.value} 并发`;
-    return '$' + formatMoney(row.value);
+    return '¥' + formatMoney(row.value);
 }
 
 export default {
@@ -32,7 +32,7 @@ export default {
     },
     template: `
         <section class="c-stack">
-            <page-header title="兑换" :description="'当前余额 $' + money(consoleState.user.balance) + ' · 并发 ' + consoleState.user.concurrency" />
+            <page-header title="兑换" :description="'当前余额 ¥' + money(consoleState.user.balance) + ' · 并发 ' + consoleState.user.concurrency" />
             <form class="c-card c-stack" @submit.prevent="redeem">
                 <label class="c-field">兑换码<input required v-model.trim="code" :disabled="busy" autocomplete="off" placeholder="请输入完整兑换码"></label>
                 <div class="c-row"><button class="c-btn primary" :disabled="busy || !code">{{ busy ? '兑换中…' : '立即兑换' }}</button>

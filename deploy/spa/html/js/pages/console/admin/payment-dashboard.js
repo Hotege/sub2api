@@ -38,7 +38,9 @@ export default {
       <section class="c-stack">
         <page-header title="支付概览" description="金额按币种独立统计，订单数包含所有币种。">
           <select v-model.number="days" aria-label="统计区间" @change="load"><option v-for="n in [7,14,30,90]" :value="n" :key="n">近 {{ n }} 天</option></select>
-          <select v-if="stats && currencies.length" v-model="currency" aria-label="显示币种"><option v-for="code in currencies" :key="code">{{ code }}</option></select>
+          <select v-if="stats && currencies.length > 1" v-model="currency" aria-label="显示币种">
+            <option v-for="code in currencies" :key="code" :value="code">{{ code.toUpperCase()==='USD' ? '¥（ISO 840）' : code==='CNY' ? '人民币' : code }}</option>
+          </select>
           <button class="c-btn" :disabled="loading" @click="load">刷新</button>
         </page-header>
         <empty-state v-if="loading || error" :error="error" :loading="loading" @retry="load" />
@@ -50,7 +52,7 @@ export default {
             <article class="c-card"><b>当前待支付</b><p class="c-stat">{{ stats.pending_orders ?? '—' }}</p><span class="c-muted">全部待支付订单</span></article>
           </div>
           <article class="c-card c-stack">
-            <b>每日收款趋势 · {{ currency }}</b>
+            <b>每日收款趋势</b>
             <div class="flex items-end gap-1 overflow-x-auto border-b-2 border-[var(--ink)] h-48" v-if="daily.length">
               <div v-for="row in daily" :key="row.date" :title="row.date+' · '+total(row.amount)+' · '+row.count+' 笔'" class="min-w-1 flex-1 bg-[var(--accent)] hover:bg-[var(--acid)]" :style="{height:Math.max(0.6,amount(row.amount)*100/max)+'%'}"></div>
             </div>

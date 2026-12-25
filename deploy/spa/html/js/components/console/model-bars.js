@@ -48,7 +48,7 @@ export default {
                 model: item.model,
                 requestsText: formatNumber(item.requests),
                 tokensText: formatTokens(item.tokens),
-                costText: `$${formatCost(item.cost)}`,
+                costText: `¥${formatCost(item.cost)}`,
                 width: item.tokens > 0 ? Math.max((item.tokens / maxTokens) * 100, 3) : 0
             }));
         }

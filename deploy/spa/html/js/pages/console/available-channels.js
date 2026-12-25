@@ -5,7 +5,7 @@ const tokenFields = {
     cache_write_1h: '缓存写 1h', cache_write_12h: '缓存写 12h', image_input: '图片输入', image_output: '图片输出'
 };
 function amount(value, scale = 1) {
-    return value == null ? '—' : '$' + Number((value * scale).toPrecision(10));
+    return value == null ? '—' : '¥' + Number((value * scale).toPrecision(10));
 }
 function prices(base, tier = {}) {
     if (base.billing_mode === 'video') return amount(tier.per_request_price ?? base.per_request_price) + ' / 秒';

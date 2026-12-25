@@ -21,7 +21,7 @@ export default {
             filters: { search: '', platform: '', type: '', status: '', group: this.$route.query.group || '' },
             proxies: [], proxyError: '', record: null, form: {}, report: null, days: 30, result: null,
             models: [], testing: false, testController: null, output: '', testError: '', image: '',
-            history: [{ key: 'date', label: '日期' }, { key: 'requests', label: '请求' }, { key: 'tokens', label: 'Token' }, { key: 'actual_cost', label: '成本 USD' }, { key: 'user_cost', label: '计费 USD' }]
+            history: [{ key: 'date', label: '日期' }, { key: 'requests', label: '请求' }, { key: 'tokens', label: 'Token' }, { key: 'actual_cost', label: '成本（¥）' }, { key: 'user_cost', label: '计费（¥）' }]
         };
     },
     mounted() { this.loadProxies(); },
@@ -191,7 +191,7 @@ export default {
             </div>
             <div class="c-stack" v-else-if="modal==='stats' && result">
                 <select v-model.number="days" @change="open('stats',target)" aria-label="统计时间"><option v-for="d in [1,7,30,90]" :value="d">最近 {{d}} 天</option></select>
-                <detail-panel v-if="result.summary" :items="[{label:'请求',value:number(result.summary.total_requests)},{label:'Token',value:number(result.summary.total_tokens)},{label:'账号成本 USD',value:cost(result.summary.total_cost)},{label:'用户费用 USD',value:cost(result.summary.total_user_cost)}]"/>
+                <detail-panel v-if="result.summary" :items="[{label:'请求',value:number(result.summary.total_requests)},{label:'Token',value:number(result.summary.total_tokens)},{label:'账号成本',value:'¥'+cost(result.summary.total_cost)},{label:'用户费用',value:'¥'+cost(result.summary.total_user_cost)}]"/>
                 <data-table :columns="history" :rows="result.history || []" row-key="date"><template #cell-actual_cost="{value}">{{cost(value)}}</template><template #cell-user_cost="{value}">{{cost(value)}}</template></data-table>
             </div>
             <div class="c-stack" v-else-if="modal==='usage' && result">

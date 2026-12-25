@@ -99,7 +99,7 @@ export default {
                 </div>
             </template>
             <template #cell-code="{row}"><button type="button" class="font-mono underline" @click="reveal(row.id)" title="显示或隐藏兑换码">{{ revealed.includes(row.id) ? row.code : row.code.slice(0,4)+'••••' }}</button> <copy-button :text="row.code" /></template>
-            <template #cell-type="{row}">{{ types[row.type] || row.type }}<p v-if="row.type==='subscription'">{{ row.group?.name || '#'+row.group_id }} · {{ row.validity_days }} 天</p><p v-else-if="row.type!=='invitation'">{{ row.value }} {{ row.type==='balance' ? 'USD' : '' }}</p></template>
+            <template #cell-type="{row}">{{ types[row.type] || row.type }}<p v-if="row.type==='subscription'">{{ row.group?.name || '#'+row.group_id }} · {{ row.validity_days }} 天</p><p v-else-if="row.type!=='invitation'">{{ row.type==='balance' ? '¥'+row.value : row.value }}</p></template>
             <template #cell-status="{value}"><status-badge :status="value" :label="statuses[value]" /></template>
             <template #cell-expires_at="{value}">{{ value ? time(value) : '永久' }}</template>
             <template #cell-created_at="{value}">{{ time(value) }}</template>
@@ -114,7 +114,7 @@ export default {
             <form class="c-form" @submit.prevent="generate">
                 <label class="c-field">类型<select v-model="form.type"><option v-for="(name,key) in types" :value="key">{{ name }}</option></select></label>
                 <label class="c-field">数量<input type="number" v-model.number="form.count" min="1" max="100" required></label>
-                <label v-if="form.type==='balance' || form.type==='concurrency'" class="c-field">{{ form.type==='balance' ? '余额（美元）' : '并发数' }}
+                <label v-if="form.type==='balance' || form.type==='concurrency'" class="c-field">{{ form.type==='balance' ? '余额（¥）' : '并发数' }}
                     <input type="number" v-model.number="form.value" :min="form.type==='balance'?0.01:1" :step="form.type==='balance'?0.01:1" required>
                 </label>
                 <template v-if="form.type==='subscription'">

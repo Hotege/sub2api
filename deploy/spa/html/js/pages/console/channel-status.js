@@ -1,4 +1,5 @@
 import { userAPI, userPage } from '../../api/user.js';
+import { quotaBalance } from '../../api/payment.js';
 import { formatDateTime, formatDuration, formatNumber } from '../../format.js';
 import StatCard from '../../components/console/stat-card.js';
 
@@ -54,7 +55,7 @@ export default {
     },
     created() { this.load(); },
     methods: {
-        ratio, percent, success, duration: formatDuration, time: formatDateTime, count: formatNumber,
+        ratio, percent, success, quotaBalance, duration: formatDuration, time: formatDateTime, count: formatNumber,
         inspect(item) {
             this.run(opts => userAPI.status(item.id, opts), detail => { this.detail = detail; });
         },
@@ -120,7 +121,7 @@ export default {
                     <div class="flex gap-0.5" v-if="row.timeline?.length"><span v-for="(p,i) in row.timeline" :key="i" class="h-6 flex-1" :style="{background: p.status === 'operational' ? 'var(--accent)' : p.status === 'degraded' ? 'var(--acid)' : 'var(--danger)'}" :title="time(p.checked_at) + ' · ' + labels[p.status] + ' · ' + duration(p.latency_ms)"></span></div>
                     <p v-for="m in row.extra_models" :key="m.model">{{ m.model }} · {{ labels[m.status] }} · {{ duration(m.latency_ms) }}</p>
                     <div v-if="settings.channel_monitor_show_quota && row.latest_quota?.success">
-                        <p v-if="row.latest_quota.balance != null">余额 {{ row.latest_quota.balance }} {{ row.latest_quota.currency }}</p>
+                        <p v-if="row.latest_quota.balance != null">余额 {{ quotaBalance(row.latest_quota) }}</p>
                         <p v-for="(q,i) in row.latest_quota.tiers" :key="i">{{ q.window }} {{ q.label }} 已用 {{ percent(q.used_percent) }}</p>
                     </div>
                 </article>

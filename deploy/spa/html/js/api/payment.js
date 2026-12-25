@@ -34,8 +34,22 @@ function currencyFormat(code) {
     return new Intl.NumberFormat('zh-CN', { style: 'currency', currency, currencyDisplay: 'code' });
 }
 
+// Display only: checkout and payment providers still use the original currency.
+const yuan = new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY', currencyDisplay: 'narrowSymbol' });
+export function currencyUnit(code) {
+    const currency = String(code || '').trim().toUpperCase();
+    return /^[A-Z]{3}$/.test(currency) && currency !== 'USD' && currency !== 'CNY' ? currency : '¥';
+}
+
+export function quotaBalance({ balance, currency }) {
+    const unit = currencyUnit(currency);
+    return unit === '¥' ? unit + balance : `${balance} ${unit}`;
+}
+
 export function money(amount, code) {
-    return amount == null ? '—' : currencyFormat(code).format(amount);
+    if (amount == null) return '—';
+    const unit = currencyUnit(code);
+    return (unit === '¥' ? yuan : currencyFormat(unit)).format(amount);
 }
 
 // This is a display quote only. The server receives the original amount/plan and calculates the charge.

@@ -42,7 +42,7 @@ export default {
                 <p v-if="s.group?.peak_rate_enabled">高峰倍率 {{ s.group.peak_rate_multiplier }}× · {{ s.group.peak_start }}–{{ s.group.peak_end }} {{ consoleState.settings.server_timezone }}</p>
                 <p class="c-muted">{{ time(s.starts_at) }} 至 {{ s.expires_at ? time(s.expires_at) : '永久有效' }}</p>
                 <div v-for="w in s.windows" :key="w.label">
-                    <div class="c-row"><b>{{ w.label }}</b> {{ '$' + cost(w.used) }} / {{ '$' + cost(w.limit) }}
+                    <div class="c-row"><b>{{ w.label }}</b> ¥{{ cost(w.used) }} / ¥{{ cost(w.limit) }}
                         <small v-if="w.reset && (!s.expires_at || Date.parse(w.reset) < Date.parse(s.expires_at))">{{ time(w.reset) }} 重置</small></div>
                     <progress-bar :value="w.used" :max="w.limit" />
                 </div>

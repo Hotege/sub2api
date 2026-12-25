@@ -19,7 +19,7 @@ export default {
             record: null, usage: {}, capacity: {}, summaryError: '', entries: [], field: '', sorting: [],
             routes: [], route: newRoute(), editingId: null, preview: null, query: { model: '', endpoint: 'any' },
             endpoints: ['any', 'messages', 'count_tokens', 'responses', 'chat_completions', 'embeddings', 'images', 'gemini'],
-            keyColumns: [{ key: 'name', label: '名称' }, { key: 'user_id', label: '用户 ID' }, { key: 'status', label: '状态' }, { key: 'quota_used', label: '已用 USD' }]
+            keyColumns: [{ key: 'name', label: '名称' }, { key: 'user_id', label: '用户 ID' }, { key: 'status', label: '状态' }, { key: 'quota_used', label: '已用额度（¥）' }]
         };
     },
     computed: {
@@ -128,7 +128,7 @@ export default {
             <template #cell-platform="{value}">{{groupPlatforms[value] || value}}</template>
             <template #cell-rate_multiplier="{row}">{{row.subscription_type==='subscription'?'订阅':'余额'}} ×{{row.rate_multiplier}}</template>
             <template #cell-account_count="{row}"><router-link class="c-btn small" :to="{path:'/console/admin/accounts',query:{group:row.id}}">{{row.active_account_count ?? 0}} / {{row.account_count ?? 0}} 个</router-link></template>
-            <template #cell-usage="{row}"><span v-if="usage[row.id]">＄{{cost(usage[row.id].today_cost)}} / {{cost(usage[row.id].total_cost)}}</span><span v-else>—</span></template>
+            <template #cell-usage="{row}"><span v-if="usage[row.id]">¥{{cost(usage[row.id].today_cost)}} / ¥{{cost(usage[row.id].total_cost)}}</span><span v-else>—</span></template>
             <template #cell-capacity="{row}"><span v-if="capacity[row.id]">{{capacity[row.id].concurrency_used}}/{{capacity[row.id].concurrency_max}} · {{capacity[row.id].rpm_used}}/{{capacity[row.id].rpm_max || '不限'}}</span><span v-else>—</span></template>
             <template #cell-status="{value}"><status-badge :status="value"/></template>
             <template #row-actions="{row}">

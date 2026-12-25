@@ -1,5 +1,5 @@
 import { apiGet } from '../../api.js';
-import { paymentAPI, checkoutQuote, checkoutRoute, isMobile, methodLabels, money, saveSnapshot, validity, webLink } from '../../api/payment.js';
+import { paymentAPI, checkoutQuote, checkoutRoute, currencyUnit, isMobile, methodLabels, money, saveSnapshot, validity, webLink } from '../../api/payment.js';
 
 export default {
     name: 'ConsolePurchase',
@@ -48,7 +48,7 @@ export default {
     created() { this.load(); },
     beforeUnmount() { this.controller.abort(); },
     methods: {
-        money, validity, webLink,
+        currencyUnit, money, validity, webLink,
         async load() {
             this.loading = true;
             this.failed = '';
@@ -141,7 +141,7 @@ export default {
         <fieldset :disabled="busy || !!resume" class="c-stack min-w-0">
           <c-tabs v-model="type" :items="tabs" />
           <section class="c-card c-stack" v-if="!subscription">
-            <div class="c-row justify-between"><b>充值金额 · {{ currency }}</b><span class="c-muted">当前余额 {{ money(consoleState.user.balance, 'USD') }}</span></div>
+            <div class="c-row justify-between"><b>充值金额（{{ currencyUnit(currency) }}）</b><span class="c-muted">当前余额 {{ money(consoleState.user.balance) }}</span></div>
             <p class="whitespace-pre-wrap" v-if="config.recharge_bonus_notice">{{ config.recharge_bonus_notice }}</p>
             <div class="c-row"><button v-for="n in [10,30,50,100,200,500]" :key="n" type="button" class="c-btn" :class="{primary: amount===n}" @click="amount=n">{{ n }}</button></div>
             <input class="c-input" type="number" min="0.01" step="0.01" required v-model.number="amount" aria-label="充值金额" placeholder="输入自定义金额" />
@@ -152,11 +152,11 @@ export default {
             <div class="c-grid">
               <label v-for="p in plans" :key="p.id" class="c-card c-stack cursor-pointer" :style="p.id===planId?{borderColor:'var(--accent)'}:null">
                 <div class="c-row"><input type="radio" name="plan" v-model="planId" :value="p.id"/><strong>{{ p.name }}</strong></div>
-                <div><b class="text-xl">{{ money(p.price, p.currency || 'USD') }}</b> / {{ validity(p) }} <del v-if="p.original_price>p.price">{{ money(p.original_price, p.currency || 'USD') }}</del></div>
+                <div><b class="text-xl">{{ money(p.price, p.currency) }}</b> / {{ validity(p) }} <del v-if="p.original_price>p.price">{{ money(p.original_price, p.currency) }}</del></div>
                 <p>{{ p.group_name }} · {{ p.group_platform }} · {{ p.rate_multiplier }}×</p>
                 <p v-if="p.peak_rate_enabled">高峰 {{ p.peak_start }}–{{ p.peak_end }} · {{ p.peak_rate_multiplier }}×</p>
                 <p class="c-muted">{{ p.description }}</p>
-                <div class="c-row"><span v-for="(title,key) in {daily_limit_usd:'日',weekly_limit_usd:'周',monthly_limit_usd:'月'}" :key="key">{{ title }}额度 {{ p[key]>0?money(p[key],'USD'):'不限' }}</span></div>
+                <div class="c-row"><span v-for="(title,key) in {daily_limit_usd:'日',weekly_limit_usd:'周',monthly_limit_usd:'月'}" :key="key">{{ title }}额度 {{ p[key]>0?money(p[key]):'不限' }}</span></div>
                 <p v-if="p.supported_model_scopes?.length">{{ p.supported_model_scopes.join(' · ') }}</p>
                 <ul><li v-for="feature in p.features" :key="feature">✓ {{ feature }}</li></ul>
                 <b v-if="active.some(s=>s.group_id===p.group_id)">当前已订阅 · 可续期</b>
@@ -165,7 +165,7 @@ export default {
           </section>
           <section class="c-card c-stack">
             <b>支付方式</b>
-            <div class="c-row"><button v-for="m in methods" type="button" class="c-btn" :class="{primary:method===m.key}" :disabled="m.available===false" :key="m.key" @click="method=m.key">{{ m.display_name || methodLabels[m.key] || m.key }} · {{ m.currency || 'CNY' }}</button></div>
+            <div class="c-row"><button v-for="m in methods" type="button" class="c-btn" :class="{primary:method===m.key}" :disabled="m.available===false" :key="m.key" @click="method=m.key">{{ m.display_name || methodLabels[m.key] || m.key }}</button></div>
             <div v-if="limit" class="c-row c-muted"><span v-if="limit.single_min">单笔最低 {{ money(limit.single_min,currency) }}</span><span v-if="limit.single_max">单笔最高 {{ money(limit.single_max,currency) }}</span><span v-if="limit.daily_limit">每日上限 {{ money(limit.daily_limit,currency) }}</span></div>
             <label v-if="['wxpay','alipay'].includes(method)"><input type="checkbox" v-model="desktop" /> 使用桌面扫码模式</label>
           </section>
@@ -173,7 +173,7 @@ export default {
         <section class="c-card c-stack">
           <p v-if="reason" class="c-muted">{{ reason }}</p>
           <template v-else>
-            <p v-if="!subscription">预计到账 <strong>{{ money(quote.credit,'USD') }}</strong> <span v-if="quote.bonus">（含赠送 {{ money(quote.bonus,'USD') }}）</span></p>
+            <p v-if="!subscription">预计到账 <strong>{{ money(quote.credit) }}</strong> <span v-if="quote.bonus">（含赠送 {{ money(quote.bonus) }}）</span></p>
             <p v-else>{{ plan.name }} · {{ validity(plan) }}</p>
             <div class="c-row"><span>支付基数 {{ money(quote.base,currency) }}</span><span>手续费 {{ money(quote.fee,currency) }}（{{ config.recharge_fee_rate || 0 }}%）</span></div>
             <div class="c-row justify-between"><b>预计实付</b><strong class="c-stat">{{ money(quote.total,currency) }}</strong></div>

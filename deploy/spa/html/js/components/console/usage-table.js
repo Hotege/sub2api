@@ -43,7 +43,7 @@ export default {
         },
 
         money(value) {
-            return `$${formatCost(value)}`;
+            return `¥${formatCost(value)}`;
         },
 
         tokens(value) {

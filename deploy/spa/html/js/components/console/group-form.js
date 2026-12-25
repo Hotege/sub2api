@@ -159,7 +159,7 @@ export default {
                     <label class="c-field">RPM 限制（0 不限）<input type="number" min="0" v-model.number="form.rpm_limit" required></label>
                     <label><input type="checkbox" v-model="form.is_exclusive"> 仅授权用户可用</label>
                     <template v-if="form.subscription_type==='subscription'">
-                        <label class="c-field" v-for="(title,key) in limits">{{ title }}额度（USD）<input type="number" step="any" min="0" v-model.number="form[key]" placeholder="不限"></label>
+                        <label class="c-field" v-for="(title,key) in limits">{{ title }}额度（¥）<input type="number" step="any" min="0" v-model.number="form[key]" placeholder="不限"></label>
                     </template>
                     <details class="c-wide c-card"><summary>模型访问与分发</summary>
                         <div class="c-stack">
@@ -187,7 +187,7 @@ export default {
                             </template>
                             <label><input type="checkbox" v-model="form.allow_image_generation"> 允许生图</label>
                             <label v-if="form.platform==='gemini'"><input type="checkbox" v-model="form.allow_batch_image_generation"> 允许批量生图</label>
-                            <label class="c-field" v-for="(title,key) in prices">{{ title }}（USD）<input type="number" min="0" step="any" placeholder="默认" v-model.number="form[key]"></label>
+                            <label class="c-field" v-for="(title,key) in prices">{{ title }}（¥）<input type="number" min="0" step="any" placeholder="默认" v-model.number="form[key]"></label>
                         </div>
                     </details>
                     <details v-if="available.length" class="c-wide c-card"><summary>从其他分组复制账号</summary>

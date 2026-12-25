@@ -1,5 +1,6 @@
 import { monitors, templates } from '../../../api/admin/channels.js';
 import { resourceActions } from '../../../api/admin/resources.js';
+import { quotaBalance } from '../../../api/payment.js';
 import { formatDateTime } from '../../../format.js';
 
 const templateProviders = ['openai', 'anthropic', 'gemini', 'grok', 'ollama_cloud'];
@@ -146,7 +147,7 @@ export default {
         choices() { return this.catalog.filter(t => t.provider === this.form.provider && t.api_mode === this.form.api_mode); }
     },
     methods: {
-        time: formatDateTime,
+        time: formatDateTime, quotaBalance,
         async templateList({ provider }, options) { return (await templates.list({ provider }, options)).items; },
         close() {
             if (!this.busy) { this.dialog = ''; this.form = {}; this.catalog = []; this.accounts = []; }
@@ -333,7 +334,7 @@ export default {
                 <data-table :columns="historyColumns" :rows="results">
                     <template #cell-checked_at="{value}">{{ time(value) }}</template>
                     <template #cell-message="{row}">{{ row.message || row.quota?.error }}
-                        <p v-if="row.quota?.balance!=null">{{ row.quota.balance }} {{ row.quota.currency }}</p>
+                        <p v-if="row.quota?.balance!=null">{{ quotaBalance(row.quota) }}</p>
                         <p v-for="t in row.quota?.tiers">{{ t.label || t.window }} · 已用 {{ t.used_percent }}%</p>
                     </template>
                 </data-table>

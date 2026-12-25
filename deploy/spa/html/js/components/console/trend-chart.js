@@ -92,7 +92,7 @@ export default {
 
         formatValue(value) {
             if (this.metric === 'cost') {
-                return `$${formatCost(value)}`;
+                return `¥${formatCost(value)}`;
             }
             if (this.metric === 'tokens') {
                 return formatTokens(value);

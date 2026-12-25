@@ -29,9 +29,9 @@ function defaultSettings(source, label) {
     const p = source ? `auth_source_default_${source}_` : 'default_';
     return group(label, [
         ...(source ? [flag(p + 'grant_on_signup', '注册时发放'), flag(p + 'grant_on_first_bind', '首次绑定时发放')] : [num('default_user_rpm_limit', '默认每分钟请求数（0 为不限）')]),
-        decimal(p + 'balance', '初始余额 ($)'), num(p + 'concurrency', '默认并发数', 1),
+        decimal(p + 'balance', '初始余额（¥）'), num(p + 'concurrency', '默认并发数', 1),
         rows(p + 'subscriptions', '默认订阅', [num('group_id', '订阅组 ID', 1), num('validity_days', '有效天数', 1)], { group_id: '', validity_days: 30 }),
-        text(p + 'platform_quotas', '平台额度 ($)', { type: 'quotas' })
+        text(p + 'platform_quotas', '平台额度（¥）', { type: 'quotas' })
     ]);
 }
 
@@ -129,7 +129,7 @@ const sections = {
     payment: section('支付与充值', [
         group('支付设置', [flag('payment_enabled', '启用支付'), flag('payment_balance_disabled', '禁用余额充值'), decimal('payment_min_amount', '最低金额'), decimal('payment_max_amount', '最高金额'),
             decimal('payment_daily_limit', '每日限额'), num('payment_order_timeout_minutes', '订单超时（分钟）'), num('payment_max_pending_orders', '待支付订单上限'),
-            num('payment_balance_recharge_multiplier', '余额充值倍率', 0.000001, undefined, 0.000001), decimal('payment_subscription_usd_to_cny_rate', '订阅换算汇率（USD → CNY）'),
+            num('payment_balance_recharge_multiplier', '余额充值倍率', 0.000001, undefined, 0.000001),
             num('payment_recharge_fee_rate', '充值手续费 (%)', 0, 100, 0.01), select('payment_load_balance_strategy', '负载均衡', { 'round-robin': '轮询', 'least-amount': '最少金额' }),
             select('payment_enabled_types', '启用的支付类型', ['alipay', 'wxpay', 'alipay_direct', 'wxpay_direct', 'stripe', 'easypay', 'airwallex'], true)]),
         group('支付方式', [flag('payment_visible_method_alipay_enabled', '显示支付宝'), select('payment_visible_method_alipay_source', '支付宝来源', { '': '未配置', official_alipay: '官方', easypay_alipay: '易支付' }),

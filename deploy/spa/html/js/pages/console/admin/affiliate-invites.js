@@ -1,9 +1,9 @@
 import { affiliatesAPI } from '../../../api/admin/affiliates.js';
 import { formatDateTime } from '../../../format.js';
 
-export function amount(value, currency = '$') {
+export function amount(value) {
     if (value == null) return '—';
-    return currency + Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 8 });
+    return '¥' + Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 8 });
 }
 
 // The three native affiliate views share search, date filters, server sorting and user drill-down.
@@ -63,7 +63,7 @@ export function recordsPage(kind, title, columns, amountKey, withdrawal = null) 
             }
         },
         template: `
-            <resource-page ref="list" :title="title" description="点击用户查看返利概览。返利额度以美元计。" :columns="columns" :load="load" :filters="filters">
+            <resource-page ref="list" :title="title" description="点击用户查看返利概览。" :columns="columns" :load="load" :filters="filters">
                 <template #actions v-if="kind === 'transfers'">
                     <button class="c-btn primary" @click="showWithdraw=true">登记线下提现</button>
                 </template>
@@ -87,7 +87,7 @@ export function recordsPage(kind, title, columns, amountKey, withdrawal = null) 
                 <template #cell-order_status="{ value }"><status-badge v-if="value" :status="value"/><span v-else>—</span></template>
                 <template #cell-action="{ row }">{{ row.action === 'withdraw' ? '线下提现' : '转入余额' }} #{{ row.ledger_id }}</template>
                 <template #cell-order_amount="{ value }">{{ amount(value) }}</template>
-                <template #cell-pay_amount="{ value }">{{ amount(value, '¥') }}</template>
+                <template #cell-pay_amount="{ value }">{{ amount(value) }}</template>
                 <template #cell-total_rebate="{ value }">{{ amount(value) }}</template>
                 <template #cell-rebate_amount="{ value }">{{ amount(value) }}</template>
                 <template #cell-amount="{ value }">{{ amount(value) }}</template>

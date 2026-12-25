@@ -5,7 +5,7 @@ import UserForm from '../../../components/console/user-form.js';
 
 const columns = [
     { key: 'id', label: 'ID', sortable: true }, { key: 'email', label: '用户', sortable: true },
-    { key: 'balance', label: '余额 / USD', sortable: true }, { key: 'concurrency', label: '并发 · RPM', sortable: true },
+    { key: 'balance', label: '余额', sortable: true }, { key: 'concurrency', label: '并发 · RPM', sortable: true },
     { key: 'subscriptions', label: '订阅' }, { key: 'status', label: '状态' }, { key: 'created_at', label: '注册时间', sortable: true }
 ];
 const titles = { edit: '编辑用户', create: '创建用户', balance: '调整余额', detail: '账户详情', limits: '批量修改限制', quotas: '平台额度', replace: '迁移专属分组' };
@@ -115,7 +115,7 @@ export default {
             columns, titles: { ...titles, attributes: '自定义属性' }, windows, operations, platforms, historyTypes, load: usersAPI.list,
             filters: { search: '', role: '', status: '', group_name: '', api_key_group_id: '', include_subscriptions: true },
             record: null, form: {}, quotas: [], tab: '', stats: null, period: 'month', statsRequest: null,
-            keyColumns: [{ key: 'name', label: '名称' }, { key: 'group.name', label: '分组' }, { key: 'status', label: '状态' }, { key: 'quota_used', label: '已用 USD' }],
+            keyColumns: [{ key: 'name', label: '名称' }, { key: 'group.name', label: '分组' }, { key: 'status', label: '状态' }, { key: 'quota_used', label: '已用额度（¥）' }],
             historyColumns: [{ key: 'created_at', label: '时间' }, { key: 'type', label: '类型' }, { key: 'value', label: '变动' }, { key: 'notes', label: '备注' }]
         };
     },
@@ -166,7 +166,7 @@ export default {
         saveBalance() {
             const { id, email } = this.target;
             const body = { ...this.form };
-            const confirmation = `确认将 ${email} 的余额${operations[body.operation]} ${body.balance} USD？`;
+            const confirmation = `确认将 ${email} 的余额${operations[body.operation]} ¥${body.balance}？`;
             this.save(options => usersAPI.balance(id, body, options), confirmation).then(ok => {
                 if (ok && id === this.consoleState.user.id) this.consoleState.refreshProfile();
             });
@@ -254,7 +254,7 @@ export default {
                 </div>
             </template>
             <template #cell-email="{row}"><button class="c-btn small" @click="open('detail',row)">{{row.email}}</button><p class="c-muted">{{ row.username }} · {{row.role==='admin'?'管理员':'用户'}} {{row.notes}}</p></template>
-            <template #cell-balance="{row}">{{cost(row.balance)}}<p v-if="row.frozen_balance" class="c-muted">冻结 {{cost(row.frozen_balance)}}</p></template>
+            <template #cell-balance="{row}">¥{{cost(row.balance)}}<p v-if="row.frozen_balance" class="c-muted">冻结 ¥{{cost(row.frozen_balance)}}</p></template>
             <template #cell-concurrency="{row}">{{row.current_concurrency ?? '—'}} / {{row.concurrency}} · {{row.rpm_limit || '不限'}}</template>
             <template #cell-subscriptions="{row}"><button v-if="canSubscribe" class="c-btn small" @click="subscribe(row)">{{row.subscriptions?.length || 0}} 个订阅</button><span v-else>—</span></template>
             <template #cell-status="{row}"><status-badge :status="row.status"/></template>
@@ -271,9 +271,9 @@ export default {
             <attributes v-else-if="modal==='attributes'"/>
             <user-form v-else-if="modal==='create'||(modal==='edit' && record)" :user="record" :groups="groups" :busy="busy" @save="saveUser"/>
             <form v-else-if="modal==='balance'" class="c-stack" @submit.prevent="saveBalance">
-                <p>当前余额 <strong>{{cost(target.balance)}} USD</strong></p>
+                <p>当前余额 <strong>¥{{cost(target.balance)}}</strong></p>
                 <label class="c-field">操作<select v-model="form.operation"><option v-for="(name,key) in operations" :value="key">{{name}}</option></select></label>
-                <label class="c-field">金额（USD）<input type="number" step="any" min="0.000001" v-model.number="form.balance" required></label>
+                <label class="c-field">金额（¥）<input type="number" step="any" min="0.000001" v-model.number="form.balance" required></label>
                 <label class="c-field">调整说明<textarea rows="2" v-model.trim="form.notes"></textarea></label>
                 <button class="c-btn primary" :disabled="busy">确认调整</button>
             </form>
@@ -284,7 +284,7 @@ export default {
                 <button class="c-btn primary" :disabled="busy">保存限制</button>
             </form>
             <form v-else-if="modal==='quotas' && quotas.length" class="c-stack" @submit.prevent="saveQuotas">
-                <p class="c-muted">额度单位 USD。留空不限，填 0 禁用。重置仅清除相应的已用额度。</p>
+                <p class="c-muted">留空不限，填 0 禁用。重置仅清除相应的已用额度。</p>
                 <div class="c-table-wrap"><table class="c-table"><thead><tr><th>平台</th><th v-for="label in windows">{{label}}额度</th></tr></thead>
                     <tbody><tr v-for="q in quotas" :key="q.platform"><td>{{platforms[q.platform] || q.platform}}</td>
                         <td v-for="(label,key) in windows"><input type="number" min="0" step="any" style="min-width:6rem" v-model.number="q[key+'_limit_usd']" placeholder="不限" :aria-label="q.platform+label+'额度'">
@@ -300,10 +300,10 @@ export default {
             <div v-else-if="modal==='detail'" class="c-stack">
                 <c-tabs v-model="tab" :items="[{label:'概览',value:'overview'},{label:'密钥',value:'keys'},{label:'属性',value:'attributes'},{label:'余额流水',value:'history'}]"/>
                 <template v-if="tab==='overview'">
-                    <detail-panel :items="[{label:'注册',value:date(target.created_at)},{label:'最近活动',value:date(target.last_active_at)},{label:'余额 USD',value:cost(target.balance)},{label:'备注',value:target.notes}]"/>
+                    <detail-panel :items="[{label:'注册',value:date(target.created_at)},{label:'最近活动',value:date(target.last_active_at)},{label:'余额',value:'¥'+cost(target.balance)},{label:'备注',value:target.notes}]"/>
                     <select v-model="period" @change="getStats" aria-label="统计周期"><option value="today">今天</option><option value="week">本周</option><option value="month">本月</option></select>
                     <empty-state v-if="!stats" :loading="!error" :error="error" @retry="getStats"/>
-                    <detail-panel v-else :items="[{label:'请求',value:number(stats.total_requests)},{label:'Token',value:number(stats.total_tokens)},{label:'实际费用 USD',value:cost(stats.total_actual_cost)}]"/>
+                    <detail-panel v-else :items="[{label:'请求',value:number(stats.total_requests)},{label:'Token',value:number(stats.total_tokens)},{label:'实际费用',value:'¥'+cost(stats.total_actual_cost)}]"/>
                     <div class="c-row"><button class="c-btn" v-if="canSubscribe" @click="subscribe(target)">管理订阅</button><button class="c-btn" v-if="exclusive.some(g=>target.allowed_groups?.includes(g.id))" @click="open('replace',target)">迁移专属分组</button></div>
                 </template>
                 <attributes v-else-if="tab==='attributes'" :user="target"/>

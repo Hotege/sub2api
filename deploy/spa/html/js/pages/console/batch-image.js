@@ -8,7 +8,7 @@ const statusText = {
 const terminal = job => ['completed', 'failed', 'cancelled', 'output_deleted'].includes(job.status);
 const downloadable = job => job.status === 'completed' && job.success_count > 0;
 const time = timestamp => timestamp ? formatDateTime(timestamp * 1000) : '—';
-const cost = amount => amount == null ? '待结算' : '$' + formatCost(amount);
+const cost = amount => amount == null ? '待结算' : '¥' + formatCost(amount);
 const emptyFilters = () => ({ task_name: '', status: '', downloaded: '', from: '', to: '' });
 const promptRow = (prompt = '', id = '') => ({ custom_id: id, prompt, output_count: 1, files: [] });
 const MiB = 1024 * 1024;

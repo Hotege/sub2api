@@ -79,7 +79,7 @@ const PriceEditor = {
             <div v-if="entry.billing_mode==='token'" class="c-form">
                 <label v-for="(label,key) in units" class="c-field">{{ label }}<input type="number" v-model.number="entry[key]" min="0" step="any" placeholder="继承"></label>
             </div>
-            <label v-else class="c-field">单价（美元）<input type="number" v-model.number="entry.per_request_price" min="0" step="any" :required="!entry.intervals.length"></label>
+            <label v-else class="c-field">单价（¥）<input type="number" v-model.number="entry.per_request_price" min="0" step="any" :required="!entry.intervals.length"></label>
             <details><summary>速度与推理倍率</summary>
                 <div class="c-form">
                     <template v-if="!account"><label v-for="(label,key) in speeds" class="c-field">{{ label }} 倍率<input type="number" v-model.number="entry[key]" min="0.000001" step="any"></label></template>
@@ -250,7 +250,7 @@ export default {
                     <button class="c-btn small danger" type="button" @click="mappings.splice(i,1)">移除</button>
                 </div>
                 <button type="button" class="c-btn" @click="mappings.push({platform:platforms[0],source:'',target:''})">添加映射</button>
-                <strong>模型定价 · 美元 / 百万 Token 或美元 / 次</strong>
+                <strong>模型定价 · ¥ / 百万 Token 或 ¥ / 次</strong>
                 <datalist id="channel-models"><option v-for="name in catalog" :value="name"></option></datalist>
                 <price-editor :entries="form.model_pricing" :platforms="platforms" :busy="busy" @defaults="defaults" @sync="sync" />
                 <label><input type="checkbox" v-model="form.apply_pricing_to_account_stats"> 将渠道价格用于账号统计</label>

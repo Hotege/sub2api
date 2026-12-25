@@ -112,11 +112,11 @@ export default {
                 <template #cell-name="{row}"><strong>{{ row.name }}</strong><div class="c-row"><code>{{ mask(row.key) }}</code><copy-button v-if="row.key" :text="row.key" /></div></template>
                 <template #cell-group="{row}">{{ row.group?.name || '未分组' }}<br><status-badge :status="row.status" :label="statuses[row.status]" /></template>
                 <template #cell-quota="{row}">
-                    {{ '$' + cost(row.quota_used) }} / {{ row.quota > 0 ? '$' + money(row.quota) : '不限' }}
+                    ¥{{ cost(row.quota_used) }} / {{ row.quota > 0 ? '¥' + money(row.quota) : '不限' }}
                     <progress-bar v-if="row.quota > 0" :value="row.quota_used" :max="row.quota" />
                     <template v-for="period in ['5h','1d','7d']" :key="period"><p class="c-muted" v-if="row['rate_limit_'+period]" :title="'重置：' + time(row['reset_'+period+'_at'])">{{ period }} · {{ cost(row['usage_'+period]) }} / {{ money(row['rate_limit_'+period]) }}</p></template>
                 </template>
-                <template #cell-cost="{row}"><span v-if="stats[row.id]">{{ '$' + cost(stats[row.id].today_actual_cost) }}<br>{{ '$' + cost(stats[row.id].total_actual_cost) }}</span><span v-else>—</span></template>
+                <template #cell-cost="{row}"><span v-if="stats[row.id]">¥{{ cost(stats[row.id].today_actual_cost) }}<br>¥{{ cost(stats[row.id].total_actual_cost) }}</span><span v-else>—</span></template>
                 <template #cell-expires_at="{value}">{{ value ? time(value) : '永久' }}</template>
                 <template #cell-last_used_at="{row}">{{ time(row.last_used_at) }}<p class="c-muted">{{ row.last_used_ip }}</p></template>
                 <template #actions="{row}">

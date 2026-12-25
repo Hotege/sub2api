@@ -81,7 +81,7 @@ const Withdrawal = {
                 </form>
                 <form v-else class="c-stack" @submit.prevent="submit">
                     <div class="c-row">{{ user.email }} #{{ user.user_id }} <button type="button" class="c-btn small" :disabled="busy" @click="user=null;usd=''">更换</button></div>
-                    <label class="c-field">已支付金额（USD）<input type="number" v-model="usd" step="0.00000001" min="0.00000001" :max="user.available_quota" required :disabled="busy"></label>
+                    <label class="c-field">已支付金额（¥）<input type="number" v-model="usd" step="0.00000001" min="0.00000001" :max="user.available_quota" required :disabled="busy"></label>
                     <div class="c-row">可提取 {{ amount(user.available_quota) }} <button type="button" class="c-btn small" :disabled="busy" @click="usd=user.available_quota">全部</button></div>
                 </form>
                 <p v-if="error" class="c-error">{{ error }}</p>

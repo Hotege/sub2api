@@ -207,7 +207,7 @@ export default {
                 <div class="c-wide c-stack" v-if="groups.length"><strong>关联分组</strong><div class="c-row" style="max-height:12rem;overflow:auto">
                     <label v-for="g in groups" :key="g.id"><input type="checkbox" v-model="form.group_ids" :value="g.id"> {{ g.name }} · {{ g.platform }}</label>
                 </div></div>
-                <details v-if="keyType" class="c-wide c-card"><summary>额度限制（USD）</summary>
+                <details v-if="keyType" class="c-wide c-card"><summary>额度限制（¥）</summary>
                     <div class="c-form"><label class="c-field" v-for="(title,key) in quotaFields">{{ title }}<input type="number" step="any" min="0" v-model.number="quota[key]" placeholder="不限"></label></div>
                 </details>
                 <details class="c-wide c-card"><summary>模型映射 · {{ mappings.length }}</summary>

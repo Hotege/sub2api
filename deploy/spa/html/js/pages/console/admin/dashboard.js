@@ -4,7 +4,7 @@ import StatCard from '../../../components/console/stat-card.js';
 import TrendChart from '../../../components/console/trend-chart.js';
 import ModelBars from '../../../components/console/model-bars.js';
 
-const money = value => value == null ? '—' : '$' + formatCost(value);
+const money = value => value == null ? '—' : '¥' + formatCost(value);
 const columns = [
     { key: 'requests', label: '请求', format: formatNumber },
     { key: 'total_tokens', label: 'Token', format: formatNumber },
@@ -35,8 +35,8 @@ export default {
                 ['平均响应', formatDuration(s.average_duration_ms), `近 5 分钟 ${s.rpm} RPM · ${formatTokens(s.tpm)} TPM`],
                 ['今日请求', formatNumber(s.today_requests), `累计 ${formatNumber(s.total_requests)}`],
                 ['今日 Token', formatTokens(s.today_tokens), `累计 ${formatTokens(s.total_tokens)}`],
-                ['今日实际扣费', '$' + formatMoney(s.today_actual_cost), `累计 $${formatMoney(s.total_actual_cost)}`, 'accent'],
-                ['今日账号成本', '$' + formatMoney(s.today_account_cost), `累计 $${formatMoney(s.total_account_cost)}`]
+                ['今日实际扣费', '¥' + formatMoney(s.today_actual_cost), `累计 ¥${formatMoney(s.total_actual_cost)}`, 'accent'],
+                ['今日账号成本', '¥' + formatMoney(s.today_account_cost), `累计 ¥${formatMoney(s.total_account_cost)}`]
             ];
         },
         columns() {

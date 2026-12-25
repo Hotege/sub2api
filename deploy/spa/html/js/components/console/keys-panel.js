@@ -55,8 +55,8 @@ export default {
                 </label>
                 <label v-if="!item" class="c-field">有效天数<input type="number" min="1" v-model.number="form.expires_in_days" placeholder="留空永久有效"></label>
                 <label v-else class="c-field c-wide">到期时间（本地时间，清空取消到期）<input type="datetime-local" v-model="form.expires_at"></label>
-                <p class="c-muted c-wide">按美元设置额度，0 表示不限额。</p>
-                <label v-for="(label,key) in limits" :key="key" class="c-field">{{ label }} ($)<input required type="number" min="0" step="any" v-model.number="form[key]"></label>
+                <p class="c-muted c-wide">0 表示不限额。</p>
+                <label v-for="(label,key) in limits" :key="key" class="c-field">{{ label }}（¥）<input required type="number" min="0" step="any" v-model.number="form[key]"></label>
                 <label class="c-field">IP 白名单<textarea rows="3" v-model="form.ip_whitelist" placeholder="每行一个 IP 或 CIDR"></textarea></label>
                 <label class="c-field">IP 黑名单<textarea rows="3" v-model="form.ip_blacklist" placeholder="每行一个 IP 或 CIDR"></textarea></label>
                 <div class="c-actions c-wide"><button type="button" class="c-btn" :disabled="busy" @click="$emit('close')">取消</button>

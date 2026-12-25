@@ -28,7 +28,7 @@ export default {
 
         balanceText() {
             const balance = this.session && this.session.user ? Number(this.session.user.balance) : 0;
-            return `$${Number.isFinite(balance) ? balance.toFixed(2) : '0.00'}`;
+            return `¥${Number.isFinite(balance) ? balance.toFixed(2) : '0.00'}`;
         },
 
         isConsole() {

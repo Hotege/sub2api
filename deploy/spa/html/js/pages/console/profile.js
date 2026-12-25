@@ -127,7 +127,7 @@ export default {
                 <section class="c-card c-stack">
                     <div class="c-row"><img v-if="user.avatar_url" :src="user.avatar_url" referrerpolicy="no-referrer" alt="头像" width="64" height="64" class="border-2 border-current">
                         <div><h2 class="text-xl font-bold">{{ user.username || user.email }}</h2><p class="c-muted">注册于 {{ time(user.created_at) }}</p></div></div>
-                    <div class="c-row"><b>{{ '$' + money(user.balance) }}</b> · 并发 {{ user.concurrency }} · RPM {{ user.rpm_limit || '不限' }}</div>
+                    <div class="c-row"><b>¥{{ money(user.balance) }}</b> · 并发 {{ user.concurrency }} · RPM {{ user.rpm_limit || '不限' }}</div>
                 </section>
                 <form class="c-card c-stack" @submit.prevent="update">
                     <label class="c-field">用户名<input required v-model.trim="username" maxlength="64"></label>
@@ -159,8 +159,8 @@ export default {
                 <template v-else>
                     <form class="c-card c-stack" @submit.prevent="update">
                         <label><input type="checkbox" v-model="enabled"> 余额低于阈值时通知我</label>
-                        <label class="c-field">提醒阈值 ($)<input type="number" min="0" step="any" v-model.number="threshold" :placeholder="'0 表示默认阈值 ' + settings.balance_low_notify_threshold"></label>
-                        <p class="c-muted">0 表示使用系统默认阈值 {{ '$' + money(settings.balance_low_notify_threshold) }}。</p>
+                        <label class="c-field">提醒阈值（¥）<input type="number" min="0" step="any" v-model.number="threshold" :placeholder="'0 表示默认阈值 ¥' + settings.balance_low_notify_threshold"></label>
+                        <p class="c-muted">0 表示使用系统默认阈值 ¥{{ money(settings.balance_low_notify_threshold) }}。</p>
                         <div><button class="c-btn primary" :disabled="busy">保存提醒设置</button></div>
                     </form>
                     <div v-for="entry in user.balance_notify_extra_emails" :key="entry.email" class="c-card c-row">

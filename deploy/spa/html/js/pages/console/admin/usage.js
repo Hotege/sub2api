@@ -10,7 +10,7 @@ const tabs = [
     { value: 'list', label: '调用记录' }, { value: 'errors', label: '错误请求' },
     { value: 'ranking', label: '用户排行' }, { value: 'tasks', label: '清理任务' }
 ];
-const money = v => v == null ? '—' : '$' + Number(v).toFixed(6);
+const money = v => v == null ? '—' : '¥' + Number(v).toFixed(6);
 const date = { key: 'created_at', label: '时间', sortable: true, format: formatDateTime };
 const model = { key: 'model', label: '模型', sortable: true };
 const billed = { key: 'actual_cost', label: '扣费', format: money };

@@ -2,7 +2,7 @@ import { keysAPI, usageAPI, userPage } from '../../api/user.js';
 import { daysAgoDateKey, formatCost, formatDateTime, formatDuration, formatNumber } from '../../format.js';
 import StatCard from '../../components/console/stat-card.js';
 
-const cost = value => '$' + formatCost(value);
+const cost = value => '¥' + formatCost(value);
 const common = [
     { key: 'created_at', label: '时间', sortable: true, format: formatDateTime },
     { key: 'model', label: '模型', sortable: true }

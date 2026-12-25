@@ -45,7 +45,7 @@ export const PaymentProviders = {
     name: 'PaymentProviders',
     data: () => ({
         methodLabels, types, limitLabels, rows: [], loading: false, busy: false, error: '', alert: '',
-        controller: new AbortController(), editing: null, form: null, custom: [], limits: {},
+        controller: new AbortController(), editing: null, form: null, savedCurrency: '', custom: [], limits: {},
         columns: [
             { key: 'name', label: '渠道名称' }, { key: 'provider_key', label: '提供商', format: v => methodLabels[v] || v },
             { key: 'supported_types', label: '支付方式', format: v => (v || []).map(key => methodLabels[key] || key).join('、') },
@@ -57,7 +57,7 @@ export const PaymentProviders = {
         fields() {
             return keys[this.key].map(key => {
                 const sensitive = secrets.has(key);
-                const keep = sensitive && this.editing;
+                const keep = (sensitive && this.editing) || (key === 'currency' && this.savedCurrency);
                 return {
                     key, label: labels[key], required: !keep && !optional.has(key),
                     type: ['privateKey', 'publicKey'].includes(key) ? 'textarea' : sensitive ? 'password' : key.endsWith('Url') || key === 'apiBase' ? 'url' : 'text',
@@ -92,6 +92,9 @@ export const PaymentProviders = {
                 this.custom = custom;
                 this.editing = row?.id;
                 this.form = newProvider(key, row);
+                const currency = this.form.config.currency;
+                this.savedCurrency = currency?.toUpperCase() === 'USD' ? currency : '';
+                if (this.savedCurrency) this.form.config.currency = '';
             } catch { this.$toast('渠道限额或自定义方式格式无效，请检查后再编辑。', 'error'); }
         },
         setLimit(type, field, value) {
@@ -105,7 +108,7 @@ export const PaymentProviders = {
             const data = { ...this.form, name: this.form.name.trim(), config: {} };
             if (!data.name) throw new Error('请填写渠道名称。');
             for (const field of this.fields) {
-                const value = this.form.config[field.key]?.trim() || '';
+                const value = this.form.config[field.key]?.trim() || (field.key === 'currency' ? this.savedCurrency : '');
                 if (field.required && !value) throw new Error(`请填写${field.label}。`);
                 if (value || field.key === 'accountId') data.config[field.key] = value;
             }
