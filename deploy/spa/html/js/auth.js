@@ -131,6 +131,15 @@ export async function fetchPublicSettings(signal) {
     return getJSON('/settings/public', signal);
 }
 
+export async function sendVerifyCode(email, proof = {}) {
+    return postJSON('/auth/send-verify-code', {
+        email,
+        turnstile_token: proof.turnstile_token,
+        tencent_captcha_ticket: proof.tencent_captcha_ticket,
+        tencent_captcha_randstr: proof.tencent_captcha_randstr
+    });
+}
+
 export async function registerAccount(payload) {
     const invitation = new URLSearchParams(location.search).get('aff')?.trim();
     return postJSON('/auth/register', invitation ? { aff_code: invitation, ...payload } : payload);

@@ -1,10 +1,11 @@
 
 import { createApp } from 'vue';
 
-import router from './router.js';
+import router from './router.js?v=20261244';
+import { pageTitle } from './site-brand.js';
 
-import Header from './components/header.js';
-import Footer from './components/footer.js?v=20261226';
+import Header from './components/header.js?v=20261244';
+import Footer from './components/footer.js?v=20261244';
 import PageHeader from './components/console/page-header.js';
 import ResourcePage from './components/console/resource-page.js';
 import DataTable from './components/console/data-table.js';
@@ -29,18 +30,30 @@ const App = {
         Footer, ConsoleToast, ConfirmDialog
     },
 
-    data: () => ({ homeBrand: null }),
+    data: () => ({ siteBrand: { name: '' } }),
     provide() {
-        return { setHomeBrand: brand => { this.homeBrand = brand; } };
+        return { siteBrand: this.siteBrand };
+    },
+    computed: {
+        displayBrand() {
+            // Keep the shell neutral while the initial route is resolving.
+            return !this.$route.matched.length || this.$route.meta.siteTitle !== undefined ? this.siteBrand : null;
+        },
+        documentTitle() {
+            return this.$route.matched.length ? pageTitle(this.$route.meta, this.siteBrand) : '';
+        }
+    },
+    watch: {
+        documentTitle(title) { document.title = title; }
     },
 
     template: `
         <div class="flex min-h-screen flex-col">
-            <Header :brand="homeBrand" />
+            <Header :brand="displayBrand" />
             <main class="flex-1">
                 <router-view></router-view>
             </main>
-            <Footer :brand="homeBrand" />
+            <Footer :brand="displayBrand" />
             <console-toast/><confirm-dialog/>
         </div>
     `

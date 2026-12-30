@@ -175,7 +175,7 @@ export default {
                         class="h-9 w-9 shrink-0 object-contain" @error="failedLogo = brand.logo">
                     <span v-else class="h-2.5 w-2.5 shrink-0 bg-[var(--accent)] transition-transform duration-200 group-hover:rotate-45"></span>
                     <span class="truncate text-lg font-black tracking-[-0.03em] text-[var(--ink)]">
-                        {{ brand?.name || 'SPA' }}
+                        {{ brand ? brand.name : 'SPA' }}
                     </span>
                 </router-link>
 

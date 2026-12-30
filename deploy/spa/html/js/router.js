@@ -52,10 +52,10 @@ const router = createRouter({
     history: createWebHistory(),
     scrollBehavior(to, from, saved) { return saved || (to.path !== from.path ? { top: 0 } : false); },
     routes: [
-        { path: '/', component: () => import('./pages/home.js?v=20261226') },
+        { path: '/', meta: { siteTitle: '' }, component: () => import('./pages/home.js?v=20261244') },
         { path: '/test', component: () => import('./pages/test.js?v=20261226') },
-        { path: '/login', component: () => import('./pages/login.js') },
-        { path: '/register', component: () => import('./pages/register.js?v=20261234') },
+        { path: '/login', meta: { siteTitle: '登录' }, component: () => import('./pages/login.js?v=20261244') },
+        { path: '/register', meta: { siteTitle: '注册' }, component: () => import('./pages/register.js?v=20261244') },
         { path: '/payment/result', alias: '/console/payment/result', component: paymentResult },
         { path: '/auth/wechat/payment/callback', component: paymentResult },
         ...['linuxdo', 'dingtalk', 'oidc', 'wechat'].map(provider => ({
@@ -78,7 +78,6 @@ router.beforeEach(to => {
 router.afterEach((to, from, failure) => {
     if (!failure && to.path !== from.path) {
         cancelPageReads();
-        document.title = to.meta.title ? `${to.meta.title} · 控制台` : 'SPA';
     }
 });
 export default router;

@@ -9,9 +9,11 @@ import {
     saveAuthSession
 } from '../auth.js';
 import CaptchaChallenge, { captchaConfig } from '../components/captcha-challenge.js';
+import { parseSiteBrand } from '../site-brand.js';
 
 export default {
     name: 'LoginPage',
+    inject: ['siteBrand'],
     components: { CaptchaChallenge },
 
     data() {
@@ -22,6 +24,7 @@ export default {
             totpCode: '',
             tempToken: '',
             maskedEmail: '',
+            disposed: false,
             settingsRequest: null,
             settingsLoaded: false,
             settingsError: '',
@@ -48,17 +51,18 @@ export default {
 
     created() {
         this.session = readAuthSession();
-        if (!this.session) this.loadCaptchaSettings();
+        this.loadCaptchaSettings();
     },
 
     beforeUnmount() {
+        this.disposed = true;
         this.settingsRequest?.abort();
         this.settingsRequest = null;
     },
 
     methods: {
         async loadCaptchaSettings() {
-            if (this.loading || this.settingsRequest) return;
+            if (this.disposed || this.loading || this.settingsRequest) return;
             this.settingsLoaded = false;
             this.settingsError = '';
             this.captcha = null;
@@ -66,9 +70,10 @@ export default {
             const controller = new AbortController();
             this.settingsRequest = controller;
             const timer = setTimeout(() => controller.abort(), 15000);
+            let settings;
             try {
-                const settings = await fetchPublicSettings(controller.signal);
-                if (this.settingsRequest !== controller) return;
+                settings = await fetchPublicSettings(controller.signal);
+                if (this.settingsRequest !== controller || this.session) return;
                 this.captcha = captchaConfig(settings);
                 this.settingsLoaded = true;
             } catch (error) {
@@ -77,7 +82,10 @@ export default {
                 }
             } finally {
                 clearTimeout(timer);
-                if (this.settingsRequest === controller) this.settingsRequest = null;
+                if (this.settingsRequest === controller) {
+                    this.settingsRequest = null;
+                    Object.assign(this.siteBrand, parseSiteBrand(settings));
+                }
             }
         },
 
@@ -208,7 +216,10 @@ export default {
                     <div class="border-b-2 border-[var(--ink)] px-6 py-5">
                         <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.3em] text-[var(--muted)]">{{ step === 'twoFactor' ? 'two-factor' : 'sign in' }}</p>
                         <h1 class="mt-2 text-2xl font-black uppercase tracking-[-0.02em]">{{ step === 'twoFactor' ? '两步验证' : '登录' }}</h1>
-                        <p class="mt-1 break-all text-sm text-[var(--muted)]">{{ step === 'twoFactor' ? ('请输入 ' + maskedEmail + ' 的动态验证码') : '使用 Sub2API 账号继续' }}</p>
+                        <p class="mt-1 break-all text-sm text-[var(--muted)]">
+                            <template v-if="step === 'twoFactor'">请输入 {{ maskedEmail }} 的动态验证码</template>
+                            <template v-else-if="siteBrand.name">使用 {{ siteBrand.name }} 账号继续</template>
+                        </p>
                     </div>
 
                     <form v-if="step === 'credentials'" class="px-6 py-6" @submit.prevent="submitCredentials">

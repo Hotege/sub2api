@@ -6,26 +6,10 @@ import {
     readAuthSession
 } from '../auth.js?v=20261226';
 import { apiGet } from '../api.js?v=20261231';
+import { parseSiteBrand, text, webUrl } from '../site-brand.js';
 
 let copyResetTimer = null;
 const publicSettingsRequests = new WeakMap();
-
-const text = value => typeof value === 'string' ? value.trim() : '';
-
-function webUrl(value) {
-    if (!/^https?:\/\/[^\s/\\][^\s\\]*$/i.test(value)) return null;
-    try {
-        const url = new URL(value);
-        return url.username || url.password ? null : url;
-    } catch { return null; }
-}
-
-function logoUrl(value) {
-    if (/^data:image\/(?:png|jpe?g|gif|webp|avif|svg\+xml);base64,[a-z0-9+/]+={0,2}$/i.test(value)) return value;
-    if (/^data:image\/svg\+xml(?:;charset=utf-8)?,.+/i.test(value)) return value;
-    if (/^\/(?![\/\\])[^\s\\]*$/.test(value)) return value;
-    return webUrl(value)?.href || '';
-}
 
 function messagesEndpoint(value, origin) {
     const url = webUrl(value);
@@ -58,12 +42,7 @@ export function homeSettings(settings, origin) {
     const content = text(settings.home_content);
     const url = webUrl(content);
     const home = {
-        brand: {
-            name: text(settings.site_name) || 'Sub2API',
-            logo: logoUrl(text(settings.site_logo)),
-            docs: webUrl(text(settings.doc_url))?.href || '',
-            contact: text(settings.contact_info)
-        },
+        brand: parseSiteBrand(settings),
         subtitle: text(settings.site_subtitle) || 'Subscription to API Conversion Platform',
         endpoint: messagesEndpoint(text(settings.api_base_url), origin),
         mode: settings.compact_home_enabled === true ? 'compact' : 'default'
@@ -82,7 +61,7 @@ export function homeSettings(settings, origin) {
 
 export default {
     name: 'HomePage',
-    inject: ['setHomeBrand'],
+    inject: ['siteBrand'],
 
     data() {
         return {
@@ -167,7 +146,7 @@ export default {
             if (publicSettingsRequests.get(this) !== controller) return;
             publicSettingsRequests.delete(this);
             this.home = homeSettings(settings || {}, window.location.origin);
-            this.setHomeBrand(this.home.brand);
+            Object.assign(this.siteBrand, this.home.brand);
         },
 
         refreshSession() {
@@ -280,7 +259,6 @@ export default {
         const settingsController = publicSettingsRequests.get(this);
         if (settingsController) settingsController.abort();
         publicSettingsRequests.delete(this);
-        this.setHomeBrand(null);
         window.clearTimeout(copyResetTimer);
         window.removeEventListener('focus', this.refreshSession);
         window.removeEventListener('storage', this.onStorageChange);

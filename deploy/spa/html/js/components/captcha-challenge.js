@@ -66,7 +66,10 @@ async function loadSDK({ provider, region, prefix }) {
 
 export default {
     name: 'CaptchaChallenge',
-    props: { config: { type: Object, required: true } },
+    props: {
+        config: { type: Object, required: true },
+        actionHint: { type: String, default: '点击登录后将进行人机验证' }
+    },
     emits: ['ready', 'retry'],
     data() {
         return {
@@ -212,7 +215,7 @@ export default {
             <div v-else-if="error" role="alert" class="text-[var(--danger)]">
                 {{ error }} <button type="button" class="underline" @click="$emit('retry')">重试</button>
             </div>
-            <div v-else-if="config.provider === 'tencent' || config.provider === 'aliyun'">点击登录后将进行人机验证</div>
+            <div v-else-if="config.provider === 'tencent' || config.provider === 'aliyun'">{{ actionHint }}</div>
             <div ref="container" :id="id"></div>
             <button v-if="config.provider === 'aliyun'" ref="trigger" :id="id + '-trigger'" type="button" hidden></button>
         </div>
