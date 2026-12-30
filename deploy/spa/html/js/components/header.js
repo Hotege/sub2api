@@ -2,9 +2,11 @@
 import { logoutCurrentSession, readAuthSession } from '../auth.js';
 
 export default {
+    props: { brand: Object },
     data() {
         return {
             session: null,
+            failedLogo: '',
             menuOpen: false,
             loggingOut: false
         };
@@ -166,17 +168,21 @@ export default {
                 <router-link
                     :class="isConsole ? 'hidden lg:flex' : 'flex'"
                     to="/"
-                    class="group items-center gap-2.5"
+                    class="group min-w-0 items-center gap-2.5"
                     @click="requestAuthRefresh"
                 >
-                    <span class="h-2.5 w-2.5 bg-[var(--accent)] transition-transform duration-200 group-hover:rotate-45"></span>
-                    <span class="text-lg font-black uppercase tracking-[-0.03em] text-[var(--ink)]">
-                        SPA
+                    <img v-if="brand?.logo && brand.logo !== failedLogo" :src="brand.logo" alt="" referrerpolicy="no-referrer"
+                        class="h-9 w-9 shrink-0 object-contain" @error="failedLogo = brand.logo">
+                    <span v-else class="h-2.5 w-2.5 shrink-0 bg-[var(--accent)] transition-transform duration-200 group-hover:rotate-45"></span>
+                    <span class="truncate text-lg font-black tracking-[-0.03em] text-[var(--ink)]">
+                        {{ brand?.name || 'SPA' }}
                     </span>
                 </router-link>
 
                 <!-- User menu -->
-                <div class="ml-auto flex items-center gap-3">
+                <div class="ml-auto flex shrink-0 items-center gap-3">
+                    <a v-if="brand?.docs" :href="brand.docs" target="_blank" rel="noopener noreferrer"
+                        class="text-xs font-bold hover:underline"><span class="hidden sm:inline">使用</span>文档</a>
                     <router-link v-if="session" to="/console" class="font-mono text-xs font-bold text-[var(--accent)]">{{ isConsole ? balanceText : '控制台' }}</router-link>
                     <div v-if="session" ref="userMenu" class="relative">
                         <button
@@ -186,7 +192,7 @@ export default {
                             :aria-expanded="menuOpen"
                             aria-haspopup="menu"
                         >
-                            <span class="max-w-[9rem] truncate">{{ displayName }}</span>
+                            <span class="truncate" :class="brand?.docs ? 'max-w-[4rem] sm:max-w-[9rem]' : 'max-w-[9rem]'">{{ displayName }}</span>
                             <svg
                                 class="h-3.5 w-3.5 shrink-0 transition-transform duration-200"
                                 :class="{ 'rotate-180': menuOpen }"

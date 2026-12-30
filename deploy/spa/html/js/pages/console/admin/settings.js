@@ -49,9 +49,13 @@ function policyRules(fast) {
 // responses solely by a *_configured flag.
 const sections = {
     site: section('站点与品牌', [
-        group('站点信息', [text('site_name', '站点名称'), text('site_subtitle', '副标题'), text('site_logo', 'Logo 地址或数据 URL'),
+        group('站点信息', [text('site_name', '站点名称'), text('site_logo', 'Logo 地址或数据 URL'),
+            { ...area('site_subtitle', '副标题'), rows: 2 },
             text('frontend_url', '前端地址'), text('api_base_url', 'API 地址'), text('doc_url', '文档地址'), text('contact_info', '联系方式'),
-            area('home_content', '首页内容'), flag('compact_home_enabled', '简洁首页'), flag('hide_ccs_import_button', '隐藏 CCS 导入按钮')]),
+            { ...area('home_content', '首页内容'), rows: 8,
+                help: '填写后替换首页主体，保留导航和页脚。支持纯文本、基础 Markdown（标题、列表、粗体、行内代码、链接）或静态 HTML（不执行脚本）。单独填写 http:// 或 https:// 地址可嵌入网页，目标网站需允许嵌入。' },
+            flag('compact_home_enabled', '简洁首页', '仅在首页内容留空时生效。开启后隐藏 API 调用示例和支持的模型。'),
+            flag('hide_ccs_import_button', '隐藏 CCS 导入按钮')]),
         group('列表与访问', [num('table_default_page_size', '默认每页条数', 1), list('table_page_size_options', '分页选项', true),
             flag('backend_mode_enabled', '仅后台模式', '开启后普通用户将不能访问控制台。')])
     ]),

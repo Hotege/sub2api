@@ -29,13 +29,18 @@ const App = {
         Footer, ConsoleToast, ConfirmDialog
     },
 
+    data: () => ({ homeBrand: null }),
+    provide() {
+        return { setHomeBrand: brand => { this.homeBrand = brand; } };
+    },
+
     template: `
         <div class="flex min-h-screen flex-col">
-            <Header />
+            <Header :brand="homeBrand" />
             <main class="flex-1">
                 <router-view></router-view>
             </main>
-            <Footer />
+            <Footer :brand="homeBrand" />
             <console-toast/><confirm-dialog/>
         </div>
     `

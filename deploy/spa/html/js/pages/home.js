@@ -10,15 +10,85 @@ import { apiGet } from '../api.js?v=20261231';
 let copyResetTimer = null;
 const publicSettingsRequests = new WeakMap();
 
+const text = value => typeof value === 'string' ? value.trim() : '';
+
+function webUrl(value) {
+    if (!/^https?:\/\/[^\s/\\][^\s\\]*$/i.test(value)) return null;
+    try {
+        const url = new URL(value);
+        return url.username || url.password ? null : url;
+    } catch { return null; }
+}
+
+function logoUrl(value) {
+    if (/^data:image\/(?:png|jpe?g|gif|webp|avif|svg\+xml);base64,[a-z0-9+/]+={0,2}$/i.test(value)) return value;
+    if (/^data:image\/svg\+xml(?:;charset=utf-8)?,.+/i.test(value)) return value;
+    if (/^\/(?![\/\\])[^\s\\]*$/.test(value)) return value;
+    return webUrl(value)?.href || '';
+}
+
+function messagesEndpoint(value, origin) {
+    const url = webUrl(value);
+    if (!url) return origin + '/v1/messages';
+    const path = url.pathname.replace(/\/+$/, '').replace(/\/v1$/, '');
+    // The sample wraps this URL in single quotes when copied into a shell.
+    return (url.origin + path + '/v1/messages').replaceAll("'", '%27');
+}
+
+// Render basic Markdown as Vue text nodes, never as templates or raw HTML.
+function markdownLines(content) {
+    return content.split(/\r?\n/).map(line => {
+        const heading = /^(#{1,6})\s+(.+)$/.exec(line);
+        const body = heading ? heading[2] : line.replace(/^[-*+]\s+/, '• ');
+        const parts = [];
+        let start = 0;
+        for (const match of body.matchAll(/\*\*([^*]+)\*\*|`([^`]+)`|\[([^\[\]]+)\]\(([^()\s]+)\)/g)) {
+            if (match.index > start) parts.push({ text: body.slice(start, match.index) });
+            const [, bold, code, label, href] = match;
+            const link = href && webUrl(href);
+            parts.push({ text: bold || code || (link ? label : match[0]), bold, code, href: link?.href });
+            start = match.index + match[0].length;
+        }
+        if (!parts.length || start < body.length) parts.push({ text: body.slice(start) || '\u00a0' });
+        return { level: heading?.[1].length || 0, parts };
+    });
+}
+
+export function homeSettings(settings, origin) {
+    const content = text(settings.home_content);
+    const url = webUrl(content);
+    const home = {
+        brand: {
+            name: text(settings.site_name) || 'Sub2API',
+            logo: logoUrl(text(settings.site_logo)),
+            docs: webUrl(text(settings.doc_url))?.href || '',
+            contact: text(settings.contact_info)
+        },
+        subtitle: text(settings.site_subtitle) || 'Subscription to API Conversion Platform',
+        endpoint: messagesEndpoint(text(settings.api_base_url), origin),
+        mode: settings.compact_home_enabled === true ? 'compact' : 'default'
+    };
+    if (!content) return home;
+    if (url) {
+        // Do not embed this SPA's own homepage recursively.
+        if (url.origin === origin && ['/', '/index.html'].includes(url.pathname)) return home;
+        return { ...home, mode: 'url', url: url.href };
+    }
+    if (/<(?:!doctype\s+html|[a-z][\w-]*(?:\s[^<>]*)?\/?)>/i.test(content)) {
+        return { ...home, mode: 'html', html: content };
+    }
+    return { ...home, mode: 'text', lines: markdownLines(content) };
+}
+
 export default {
     name: 'HomePage',
+    inject: ['setHomeBrand'],
 
     data() {
         return {
             copied: false,
             session: null,
-            siteName: 'Sub2API',
-            siteSubtitle: 'Subscription to API Conversion Platform',
+            home: null,
             complianceLoading: false,
             complianceRequired: false,
             complianceError: '',
@@ -26,11 +96,6 @@ export default {
             compliancePhrase: '',
             complianceSubmitting: false,
             complianceSubmitError: '',
-            command: [
-                'curl -X POST https://your-domain/v1/messages \\',
-                '  -H "Authorization: Bearer sk-••••" \\',
-                '  -d \'{"model":"claude-sonnet","messages":[{"role":"user","content":"Hello"}]}\''
-            ].join('\n'),
             models: [
                 { name: 'Claude', mark: 'C' },
                 { name: 'GPT', mark: 'G' },
@@ -41,6 +106,14 @@ export default {
     },
 
     computed: {
+        command() {
+            return [
+                `curl -X POST '${this.home.endpoint}' \\`,
+                '  -H "Authorization: Bearer sk-••••" \\',
+                '  -d \'{"model":"claude-sonnet","messages":[{"role":"user","content":"Hello"}]}\''
+            ].join('\n');
+        },
+
         expectedCompliancePhrase() {
             if (this.complianceStatus && this.complianceStatus.ack_phrase_zh) {
                 return this.complianceStatus.ack_phrase_zh;
@@ -82,20 +155,19 @@ export default {
             if (previous) previous.abort();
             const controller = new AbortController();
             publicSettingsRequests.set(this, controller);
+            const timeout = setTimeout(() => controller.abort(), 8000);
+            let settings;
             try {
-                const settings = await apiGet('/settings/public', null, { signal: controller.signal });
-                if (publicSettingsRequests.get(this) !== controller || !settings) return;
-                this.siteName = typeof settings.site_name === 'string' && settings.site_name.trim()
-                    ? settings.site_name.trim()
-                    : 'Sub2API';
-                this.siteSubtitle = typeof settings.site_subtitle === 'string' && settings.site_subtitle.trim()
-                    ? settings.site_subtitle.trim()
-                    : 'Subscription to API Conversion Platform';
-            } catch (error) {
-                // Keep the built-in title and subtitle when public settings are unavailable.
+                settings = await apiGet('/settings/public', null, { signal: controller.signal });
+            } catch {
+                // A failed or timed-out request should still leave a usable landing page.
             } finally {
-                if (publicSettingsRequests.get(this) === controller) publicSettingsRequests.delete(this);
+                clearTimeout(timeout);
             }
+            if (publicSettingsRequests.get(this) !== controller) return;
+            publicSettingsRequests.delete(this);
+            this.home = homeSettings(settings || {}, window.location.origin);
+            this.setHomeBrand(this.home.brand);
         },
 
         refreshSession() {
@@ -208,6 +280,7 @@ export default {
         const settingsController = publicSettingsRequests.get(this);
         if (settingsController) settingsController.abort();
         publicSettingsRequests.delete(this);
+        this.setHomeBrand(null);
         window.clearTimeout(copyResetTimer);
         window.removeEventListener('focus', this.refreshSession);
         window.removeEventListener('storage', this.onStorageChange);
@@ -279,13 +352,42 @@ export default {
                 </div>
             </div>
 
+            <div v-else-if="!home" class="relative grid min-h-[70vh] place-items-center" role="status">正在加载首页…</div>
+
+            <section v-else-if="home.mode === 'url'" class="relative bg-[var(--paper)]">
+                <div class="px-6 py-2 text-right text-sm">
+                    <a :href="home.url" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4">在新窗口打开</a>
+                </div>
+                <iframe :src="home.url" :title="home.brand.name" sandbox="allow-scripts" referrerpolicy="no-referrer"
+                    class="block h-[calc(100dvh-7rem)] min-h-[60vh] w-full border-0"></iframe>
+            </section>
+
+            <iframe v-else-if="home.mode === 'html'" :srcdoc="home.html" :title="home.brand.name" sandbox="" referrerpolicy="no-referrer"
+                class="relative block h-[calc(100dvh-4rem)] min-h-[60vh] w-full border-0 bg-[var(--paper)]"></iframe>
+
+            <article v-else-if="home.mode === 'text'" class="relative mx-auto min-h-[70vh] max-w-3xl px-6 py-16 leading-8 [overflow-wrap:anywhere]">
+                <component v-for="(line, i) in home.lines" :key="i" :is="line.level ? 'h' + line.level : 'p'"
+                    class="whitespace-pre-wrap" :class="line.level ? ['mb-4 mt-6 font-black', line.level === 1 ? 'text-4xl' : 'text-2xl'] : ''">
+                    <template v-for="(part, j) in line.parts" :key="j">
+                        <a v-if="part.href" :href="part.href" target="_blank" rel="noopener noreferrer" class="text-[var(--accent)] underline">{{ part.text }}</a>
+                        <strong v-else-if="part.bold">{{ part.text }}</strong>
+                        <code v-else-if="part.code" class="bg-[var(--paper-deep)] px-1">{{ part.text }}</code>
+                        <span v-else>{{ part.text }}</span>
+                    </template>
+                </component>
+            </article>
+
             <template v-else>
-            <section class="relative mx-auto max-w-6xl px-6 pb-20 pt-24 text-center lg:px-8">
-                <h1 class="text-balance text-6xl font-black uppercase tracking-[-0.04em] text-[var(--ink)] sm:text-7xl lg:text-8xl">
-                    {{ siteName }}
+            <section class="relative mx-auto max-w-6xl px-6 pb-20 pt-24 text-center lg:px-8"
+                :class="{ 'flex min-h-[75vh] flex-col items-center justify-center': home.mode === 'compact' }">
+                <img v-if="home.mode === 'compact' && home.brand.logo" :src="home.brand.logo" alt="" referrerpolicy="no-referrer"
+                    class="mb-6 h-20 w-20 object-contain" @error="home.brand.logo = ''">
+                <h1 class="max-w-full text-balance font-black tracking-[-0.04em] text-[var(--ink)] [overflow-wrap:anywhere]"
+                    :class="home.mode === 'compact' ? 'text-4xl sm:text-5xl' : 'text-6xl sm:text-7xl lg:text-8xl'">
+                    {{ home.brand.name }}
                 </h1>
-                <p class="mt-6 font-mono text-xs font-semibold uppercase tracking-[0.35em] text-[var(--ink)]">
-                    {{ siteSubtitle }}
+                <p class="mt-6 max-w-full whitespace-pre-wrap font-mono text-xs font-semibold tracking-[0.35em] text-[var(--ink)] [overflow-wrap:anywhere]">
+                    {{ home.subtitle }}
                 </p>
 
                 <div class="mt-10 flex justify-center">
@@ -298,7 +400,7 @@ export default {
                 </div>
 
                 <!-- Terminal -->
-                <div class="relative mx-auto mt-16 max-w-3xl text-left">
+                <div v-if="home.mode === 'default'" class="relative mx-auto mt-16 max-w-3xl text-left">
                     <div class="overflow-hidden border-2 border-[var(--ink)] bg-[var(--terminal)] shadow-ink-lg">
                         <div class="flex items-center justify-between gap-3 border-b-2 border-[var(--terminal-line)] px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--terminal-muted)]">
                             <span class="inline-flex items-center gap-2">
@@ -314,9 +416,9 @@ export default {
                             </button>
                         </div>
                         <div class="px-5 py-5 font-mono text-[13px] leading-7 text-[var(--terminal-text)] sm:px-6" style="background-image: radial-gradient(var(--dot-light) 1px, transparent 1px); background-size: 16px 16px;">
-                            <div class="grid grid-cols-[1.75rem_1fr] gap-x-4">
+                            <div class="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-4 [overflow-wrap:anywhere]">
                                 <span class="text-[var(--terminal-dim)]">01</span>
-                                <div class="whitespace-pre-wrap"><span class="text-[var(--ink)]">❯</span> curl <span class="text-[var(--accent)]">-X POST</span> <span class="text-[var(--muted)]">/v1/messages</span> \\</div>
+                                <div class="whitespace-pre-wrap"><span class="text-[var(--ink)]">❯</span> curl <span class="text-[var(--accent)]">-X POST</span> <span class="text-[var(--muted)]">'{{ home.endpoint }}'</span> \\</div>
 
                                 <span class="text-[var(--terminal-dim)]">02</span>
                                 <div class="whitespace-pre-wrap">  <span class="text-[var(--accent)]">-H</span> <span class="text-[var(--muted)]">"Authorization: Bearer sk-••••"</span> \\</div>
@@ -339,7 +441,7 @@ export default {
             </section>
 
             <!-- Supported models -->
-            <section class="relative border-t-2 border-[var(--ink)] bg-[var(--paper-deep)] py-12">
+            <section v-if="home.mode === 'default'" class="relative border-t-2 border-[var(--ink)] bg-[var(--paper-deep)] py-12">
                 <div class="mx-auto max-w-6xl px-6 lg:px-8">
                     <div class="flex items-center gap-4">
                         <span class="h-2 w-2 bg-[var(--accent)]"></span>
