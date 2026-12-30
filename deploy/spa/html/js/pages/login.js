@@ -1,5 +1,6 @@
 
 import {
+    fetchPublicSettings,
     isTwoFactorRequired,
     loginWithPassword,
     loginWithTotp,
@@ -7,9 +8,11 @@ import {
     readAuthSession,
     saveAuthSession
 } from '../auth.js';
+import CaptchaChallenge, { captchaConfig } from '../components/captcha-challenge.js';
 
 export default {
     name: 'LoginPage',
+    components: { CaptchaChallenge },
 
     data() {
         return {
@@ -19,6 +22,12 @@ export default {
             totpCode: '',
             tempToken: '',
             maskedEmail: '',
+            settingsRequest: null,
+            settingsLoaded: false,
+            settingsError: '',
+            captcha: null,
+            captchaReady: false,
+            captchaKey: 0,
             loading: false,
             error: '',
             session: null
@@ -26,6 +35,9 @@ export default {
     },
 
     computed: {
+        canSubmit() {
+            return !this.loading && this.settingsLoaded && (!this.captcha || this.captchaReady);
+        },
         sessionUserLabel() {
             if (!this.session || !this.session.user) {
                 return '未知账号';
@@ -36,13 +48,41 @@ export default {
 
     created() {
         this.session = readAuthSession();
+        if (!this.session) this.loadCaptchaSettings();
+    },
+
+    beforeUnmount() {
+        this.settingsRequest?.abort();
+        this.settingsRequest = null;
     },
 
     methods: {
-        async submitCredentials() {
-            if (this.loading) {
-                return;
+        async loadCaptchaSettings() {
+            if (this.loading || this.settingsRequest) return;
+            this.settingsLoaded = false;
+            this.settingsError = '';
+            this.captcha = null;
+            this.captchaReady = false;
+            const controller = new AbortController();
+            this.settingsRequest = controller;
+            const timer = setTimeout(() => controller.abort(), 15000);
+            try {
+                const settings = await fetchPublicSettings(controller.signal);
+                if (this.settingsRequest !== controller) return;
+                this.captcha = captchaConfig(settings);
+                this.settingsLoaded = true;
+            } catch (error) {
+                if (this.settingsRequest === controller) {
+                    this.settingsError = controller.signal.aborted ? '加载登录配置超时' : error.message || '加载登录配置失败';
+                }
+            } finally {
+                clearTimeout(timer);
+                if (this.settingsRequest === controller) this.settingsRequest = null;
             }
+        },
+
+        async submitCredentials() {
+            if (!this.canSubmit) return;
 
             this.error = '';
             const email = this.email.trim();
@@ -54,7 +94,14 @@ export default {
 
             this.loading = true;
             try {
-                const data = await loginWithPassword(email, this.password);
+                let proof;
+                if (this.captcha) {
+                    const challenge = this.$refs.captcha;
+                    proof = await challenge?.verify();
+                    if (!proof || challenge !== this.$refs.captcha) return;
+                    this.captchaReady = false;
+                }
+                const data = await loginWithPassword(email, this.password, proof);
 
                 if (isTwoFactorRequired(data)) {
                     this.tempToken = data.temp_token || '';
@@ -66,6 +113,11 @@ export default {
 
                 this.completeLogin(data);
             } catch (error) {
+                // Proofs are single-use. Remount to discard the widget and its callbacks.
+                if (this.captcha) {
+                    this.captchaReady = false;
+                    this.captchaKey++;
+                }
                 this.error = error && error.message ? error.message : '登录失败，请稍后重试';
             } finally {
                 this.loading = false;
@@ -108,6 +160,7 @@ export default {
 
         backToCredentials() {
             this.step = 'credentials';
+            this.captchaReady = false;
             this.tempToken = '';
             this.totpCode = '';
             this.error = '';
@@ -120,6 +173,7 @@ export default {
             this.password = '';
             this.totpCode = '';
             this.error = '';
+            this.loadCaptchaSettings();
         }
     },
 
@@ -170,7 +224,14 @@ export default {
                             <input v-model="password" type="password" autocomplete="current-password" required placeholder="••••••••" class="mt-2 h-11 w-full border-2 border-[var(--ink)] bg-[var(--paper-deep)] px-3 font-mono text-sm text-[var(--ink)] outline-none transition-colors placeholder:text-[var(--muted)] focus:border-[var(--accent)]" />
                         </label>
 
-                        <button type="submit" :disabled="loading" class="group mt-6 inline-flex h-11 w-full items-center justify-center gap-2 border-2 border-[var(--ink)] bg-[var(--accent)] px-6 font-mono text-sm font-bold uppercase tracking-wider text-[var(--paper)] shadow-ink transition-all hover:translate-x-[2px] hover:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-60">
+                        <div v-if="settingsError" role="alert" class="mt-5 text-sm text-[var(--danger)]">
+                            {{ settingsError }} <button type="button" class="underline" @click="loadCaptchaSettings">重试</button>
+                        </div>
+                        <div v-else-if="!settingsLoaded" role="status" class="mt-5 text-sm text-[var(--muted)]">正在加载登录配置…</div>
+                        <CaptchaChallenge v-else-if="captcha" ref="captcha" :key="captchaKey" :config="captcha"
+                            @ready="captchaReady = $event" @retry="loadCaptchaSettings" />
+
+                        <button type="submit" :disabled="!canSubmit" class="group mt-6 inline-flex h-11 w-full items-center justify-center gap-2 border-2 border-[var(--ink)] bg-[var(--accent)] px-6 font-mono text-sm font-bold uppercase tracking-wider text-[var(--paper)] shadow-ink transition-all hover:translate-x-[2px] hover:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-60">
                             {{ loading ? '登录中…' : '登录' }}
                             <svg class="h-4 w-4 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />

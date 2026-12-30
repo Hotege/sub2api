@@ -2,7 +2,7 @@
 /**
  * Sub2API auth helpers for the standalone SPA.
  * Mirrors the official frontend contract:
- *   POST /api/v1/auth/login      { email, password }
+ *   POST /api/v1/auth/login      { email, password, ...optional captcha proof }
  *   POST /api/v1/auth/login/2fa  { temp_token, totp_code }
  * Response envelope: { code, message, data } with code === 0 on success.
  */
@@ -76,12 +76,13 @@ async function postJSON(path, body) {
     return payload.data;
 }
 
-async function getJSON(path) {
+async function getJSON(path, signal) {
     let response;
 
     try {
         response = await fetch(`${API_BASE}${path}`, {
             method: 'GET',
+            signal,
             credentials: 'include',
             headers: requestHeaders()
         });
@@ -113,16 +114,21 @@ async function getJSON(path) {
     return payload.data;
 }
 
-export async function loginWithPassword(email, password) {
-    return postJSON('/auth/login', { email, password });
+export async function loginWithPassword(email, password, proof = {}) {
+    return postJSON('/auth/login', {
+        email, password,
+        turnstile_token: proof.turnstile_token,
+        tencent_captcha_ticket: proof.tencent_captcha_ticket,
+        tencent_captcha_randstr: proof.tencent_captcha_randstr
+    });
 }
 
 export async function loginWithTotp(tempToken, totpCode) {
     return postJSON('/auth/login/2fa', { temp_token: tempToken, totp_code: totpCode });
 }
 
-export async function fetchPublicSettings() {
-    return getJSON('/settings/public');
+export async function fetchPublicSettings(signal) {
+    return getJSON('/settings/public', signal);
 }
 
 export async function registerAccount(payload) {
