@@ -9,12 +9,13 @@ import {
 } from '../console-nav.js';
 
 import ConsoleSidebar from '../components/console/sidebar.js';
+import AnnouncementCenter from '../components/console/announcement-center.js';
 
 export default {
     name: 'ConsoleLayout',
 
     components: {
-        ConsoleSidebar
+        ConsoleSidebar, AnnouncementCenter
     },
 
     provide() {
@@ -319,10 +320,11 @@ export default {
                             <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.25em] text-[var(--muted)]">
                                 console / {{ currentTitle }}
                             </p>
-                            <p class="flex flex-wrap items-center gap-2 text-[11px] text-[var(--muted)]">
+                            <div class="flex min-w-0 flex-wrap items-center gap-2 text-[11px] text-[var(--muted)]">
+                                <announcement-center v-if="!settings.backend_mode_enabled || isAdmin" :key="user.id"/>
                                 <span class="break-all">{{ userLabel }}</span>
                                 <span v-if="isAdmin" class="border border-[var(--ink)] bg-[var(--acid)] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[var(--ink)]">admin</span>
-                            </p>
+                            </div>
                         </div>
 
                         <div class="console-ui">

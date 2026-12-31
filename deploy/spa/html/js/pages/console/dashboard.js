@@ -10,7 +10,7 @@ export default {
     mixins: [userPage],
     components: { StatCard, TrendChart, ModelBars, UsageTable },
     data: () => ({
-        stats: null, chart: {}, recent: {}, announcements: [], quotas: [], warnings: [],
+        stats: null, chart: {}, recent: {}, quotas: [], warnings: [],
         start: daysAgoDateKey(6), end: daysAgoDateKey(0), granularity: 'day'
     }),
     computed: {
@@ -54,20 +54,16 @@ export default {
             return this.read(async options => {
                 const warnings = [];
                 const optional = label => error => { warnings.push(label + '：' + error.message); };
-                const [stats, chartData, announcements, quotas] = await Promise.all([
+                const [stats, chartData, quotas] = await Promise.all([
                     usageAPI.dashboard(null, options), this.queryChart(options),
-                    usageAPI.announcements(null, options).catch(optional('公告')),
                     usageAPI.quotas(null, options).catch(optional('平台限额')),
                     this.stats && this.consoleState.refreshProfile().catch(optional('账户信息'))
                 ]);
-                return { stats, ...chartData, announcements: announcements || [], quotas: quotas?.platform_quotas || [], warnings };
+                return { stats, ...chartData, quotas: quotas?.platform_quotas || [], warnings };
             });
         },
         changeRange() {
             this.read(this.queryChart);
-        },
-        markRead(item) {
-            this.run(opts => usageAPI.markRead(item.id, opts), () => { item.read_at = new Date().toISOString(); });
         }
     },
     template: `
@@ -79,14 +75,6 @@ export default {
             <empty-state v-if="error || !stats" :loading="loading" :error="error" @retry="load" />
             <template v-if="stats">
                 <p v-for="warning in warnings" :key="warning" class="c-error">{{ warning }}</p>
-                <div v-if="announcements.length" class="c-card c-stack">
-                    <h2 class="font-bold">公告 · {{ announcements.filter(a => !a.read_at).length }} 条未读</h2>
-                    <details v-for="item in announcements" :key="item.id">
-                        <summary class="cursor-pointer"><b v-if="!item.read_at" class="text-[var(--accent)]">● </b>{{ item.title }} <small>{{ time(item.created_at) }}</small></summary>
-                        <p class="my-3 whitespace-pre-wrap break-words">{{ item.content }}</p>
-                        <button class="c-btn small" v-if="!item.read_at" :disabled="busy" @click="markRead(item)">标为已读</button>
-                    </details>
-                </div>
                 <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
                     <stat-card v-for="([label,value,hint],i) in cards" :key="label" :label="label" :value="value" :hint="hint" :tone="i === 0 ? 'accent' : 'default'" />
                 </div>

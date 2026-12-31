@@ -116,6 +116,24 @@ form.c-row { align-items: end; }
 .c-dialog > footer { bottom: 0; justify-content: flex-end; border-top: 2px solid var(--ink); }
 .c-dialog-content { padding: 1.25rem; }
 body:has(dialog.c-dialog[open]) { overflow: hidden; }
+.c-ann-trigger { flex-shrink: 0; }
+.c-ann-unread { background: var(--acid); color: var(--ink); }
+.c-ann-summary { justify-content: space-between; }
+.c-ann-list { border-block: 2px solid var(--ink); }
+.c-ann-item {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+    width: 100%; gap: .8rem; padding: .9rem .6rem; text-align: left;
+}
+.c-ann-item + .c-ann-item { border-top: 1px solid var(--ink-faint); }
+.c-ann-item:hover:not(:disabled), .c-ann-item:focus-visible { background: var(--paper-deep); }
+.c-ann-item time { display: block; margin-top: .2rem; }
+.c-ann-item > :last-child { color: var(--accent); font-size: 1.2rem; }
+.c-ann-position { margin-right: auto; font-family: ui-monospace, monospace; }
+.c-ann-body { border-left: 3px solid var(--accent); padding-left: 1rem; line-height: 1.85; white-space: pre-wrap; }
+.c-ann-body :is(h3,h4,h5,h6) { font-weight: 800; margin-block: .8rem .3rem; }
+.c-ann-body > :first-child { margin-top: 0; }
+.c-ann-body a { color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
+.c-ann-body code { background: var(--paper-deep); padding: .15rem .3rem; }
 .c-toast { position: fixed; bottom: 1.5rem; right: 1.5rem; max-width: min(26rem, 90vw); z-index: 100; padding: .8rem 1rem; font-size: .9rem; background: var(--acid); overflow-wrap: anywhere; }
 .c-toast.error { color: white; background: var(--danger); }
 @media (max-width: 640px) {
@@ -125,6 +143,8 @@ body:has(dialog.c-dialog[open]) { overflow: hidden; }
     .c-pager { justify-content: flex-start; }
     .c-heading { align-items: flex-start; }
     .c-dialog-content { padding: .9rem; }
+    .c-ann-item { gap: .5rem; padding-inline: .2rem; }
+    .c-ann-body { padding-left: .7rem; }
     .c-details > div { grid-template-columns: 1fr; gap: .15rem; }
 }
 

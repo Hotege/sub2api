@@ -7,6 +7,7 @@ import {
 } from '../auth.js?v=20261226';
 import { apiGet } from '../api.js?v=20261231';
 import { parseSiteBrand, text, webUrl } from '../site-brand.js';
+import { markdownLines } from '../markdown.js';
 
 let copyResetTimer = null;
 const publicSettingsRequests = new WeakMap();
@@ -17,25 +18,6 @@ function messagesEndpoint(value, origin) {
     const path = url.pathname.replace(/\/+$/, '').replace(/\/v1$/, '');
     // The sample wraps this URL in single quotes when copied into a shell.
     return (url.origin + path + '/v1/messages').replaceAll("'", '%27');
-}
-
-// Render basic Markdown as Vue text nodes, never as templates or raw HTML.
-function markdownLines(content) {
-    return content.split(/\r?\n/).map(line => {
-        const heading = /^(#{1,6})\s+(.+)$/.exec(line);
-        const body = heading ? heading[2] : line.replace(/^[-*+]\s+/, '• ');
-        const parts = [];
-        let start = 0;
-        for (const match of body.matchAll(/\*\*([^*]+)\*\*|`([^`]+)`|\[([^\[\]]+)\]\(([^()\s]+)\)/g)) {
-            if (match.index > start) parts.push({ text: body.slice(start, match.index) });
-            const [, bold, code, label, href] = match;
-            const link = href && webUrl(href);
-            parts.push({ text: bold || code || (link ? label : match[0]), bold, code, href: link?.href });
-            start = match.index + match[0].length;
-        }
-        if (!parts.length || start < body.length) parts.push({ text: body.slice(start) || '\u00a0' });
-        return { level: heading?.[1].length || 0, parts };
-    });
 }
 
 export function homeSettings(settings, origin) {
