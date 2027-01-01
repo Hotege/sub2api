@@ -43,7 +43,7 @@ export function homeSettings(settings, origin) {
 
 export default {
     name: 'HomePage',
-    inject: ['siteBrand'],
+    inject: ['siteBrand', 'plaza'],
 
     data() {
         return {
@@ -129,6 +129,7 @@ export default {
             publicSettingsRequests.delete(this);
             this.home = homeSettings(settings || {}, window.location.origin);
             Object.assign(this.siteBrand, this.home.brand);
+            this.plaza.settings = settings || null;
         },
 
         refreshSession() {
@@ -238,6 +239,7 @@ export default {
     },
 
     beforeUnmount() {
+        this.plaza.settings = null;
         const settingsController = publicSettingsRequests.get(this);
         if (settingsController) settingsController.abort();
         publicSettingsRequests.delete(this);

@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { readAuthSession } from './auth.js';
-import { cancelPageReads } from './api.js';
+import { apiGet, cancelPageReads } from './api.js';
+import { plazaAccess } from './api/model-plaza.js';
 import { CONSOLE_NAV_ITEMS, CONSOLE_ADMIN_NAV_ITEMS, findNavItem } from './console-nav.js';
 
 // Module names are local constants, never derived from user-controlled URL segments.
@@ -36,6 +37,8 @@ const children = Object.entries(pages).map(([path, file]) => ({
         payment: path.startsWith('payment/') }
 }));
 for (const [path, target] of Object.entries(redirects)) children.push({ path, redirect: consolePath(target) });
+const modelPlaza = () => import('./pages/model-plaza.js');
+children.push({ path: 'model-plaza', component: modelPlaza, meta: { modelPlaza: true, title: '模型广场' } });
 
 // Links in emails, bookmarks and backend callbacks still use the native paths.
 // Redirect only known menu entries; never use a path supplied by a query string.
@@ -53,6 +56,7 @@ const router = createRouter({
     scrollBehavior(to, from, saved) { return saved || (to.path !== from.path ? { top: 0 } : false); },
     routes: [
         { path: '/', meta: { siteTitle: '' }, component: () => import('./pages/home.js?v=20261244') },
+        { path: '/model-plaza', component: modelPlaza, meta: { modelPlaza: true, siteTitle: '模型广场' } },
         { path: '/test', component: () => import('./pages/test.js?v=20261226') },
         { path: '/login', meta: { siteTitle: '登录' }, component: () => import('./pages/login.js?v=20261244') },
         { path: '/register', meta: { siteTitle: '注册' }, component: () => import('./pages/register.js?v=20261244') },
@@ -72,8 +76,30 @@ const router = createRouter({
         { path: '/:pathMatch(.*)*', component: { template: `<section class="console-ui c-card c-empty"><h1>页面不存在</h1><router-link class="c-btn" to="/console">返回控制台</router-link></section>` } }
     ]
 });
-router.beforeEach(to => {
-    if (to.meta.requiresAuth && !readAuthSession()) return { path: '/login', query: { redirect: to.fullPath } };
+let plazaGuard;
+router.beforeEach(async to => {
+    plazaGuard?.abort();
+    const session = readAuthSession();
+    const login = { path: '/login', query: { redirect: to.fullPath } };
+    if (to.meta.requiresAuth) return session ? undefined : login; // ConsoleLayout checks its own settings.
+    if (!to.meta.modelPlaza) return;
+    if (session && to.query.embedded === '1') {
+        return { path: '/console/model-plaza', query: { ...to.query, embedded: undefined }, hash: to.hash };
+    }
+    const controller = plazaGuard = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+        const settings = await apiGet('/settings/public', null, { signal: controller.signal });
+        const access = plazaAccess(settings, readAuthSession());
+        if (access === 'login') return login;
+        if (access !== 'allowed') return session ? '/console' : '/';
+        to.meta.plazaSettings = settings;
+    } catch {
+        // If public settings are unavailable the endpoint still enforces 401/403/404.
+    } finally {
+        clearTimeout(timer);
+        if (plazaGuard === controller) plazaGuard = null;
+    }
 });
 router.afterEach((to, from, failure) => {
     if (!failure && to.path !== from.path) {

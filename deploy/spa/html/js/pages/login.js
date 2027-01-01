@@ -162,7 +162,8 @@ export default {
             this.password = '';
             this.totpCode = '';
             const target = this.$route.query.redirect;
-            const internal = typeof target === 'string' && /^\/console(?:\/|\?|#|$)/.test(target) && !target.includes('\\');
+            const internal = typeof target === 'string' && !target.includes('\\') &&
+                (/^\/console(?:\/|\?|#|$)/.test(target) || /^\/model-plaza\/?(?:\?|#|$)/.test(target));
             this.$router.replace(internal ? target : '/console');
         },
 

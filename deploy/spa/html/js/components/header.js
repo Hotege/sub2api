@@ -1,7 +1,9 @@
 
 import { logoutCurrentSession, readAuthSession } from '../auth.js';
+import { plazaAccess } from '../api/model-plaza.js';
 
 export default {
+    inject: ['plaza'],
     props: { brand: Object },
     data() {
         return {
@@ -13,6 +15,14 @@ export default {
     },
 
     computed: {
+        showPlaza() {
+            return this.$route.path === '/' && plazaAccess(this.plaza.settings, this.session) === 'allowed';
+        },
+
+        loginTarget() {
+            return this.$route.meta.modelPlaza ? { path: '/login', query: { redirect: this.$route.fullPath } } : '/login';
+        },
+
         displayName() {
             if (!this.session || !this.session.user) {
                 return '账户';
@@ -180,7 +190,8 @@ export default {
                 </router-link>
 
                 <!-- User menu -->
-                <div class="ml-auto flex shrink-0 items-center gap-3">
+                <div class="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+                    <router-link v-if="showPlaza" to="/model-plaza" class="text-xs font-bold hover:text-[var(--accent)] hover:underline">模型广场</router-link>
                     <a v-if="brand?.docs" :href="brand.docs" target="_blank" rel="noopener noreferrer"
                         class="text-xs font-bold hover:underline"><span class="hidden sm:inline">使用</span>文档</a>
                     <router-link v-if="session" to="/console" class="font-mono text-xs font-bold text-[var(--accent)]">{{ isConsole ? balanceText : '控制台' }}</router-link>
@@ -192,7 +203,7 @@ export default {
                             :aria-expanded="menuOpen"
                             aria-haspopup="menu"
                         >
-                            <span class="truncate" :class="brand?.docs ? 'max-w-[4rem] sm:max-w-[9rem]' : 'max-w-[9rem]'">{{ displayName }}</span>
+                            <span class="truncate" :class="showPlaza ? 'max-w-[3rem] sm:max-w-[9rem]' : brand?.docs ? 'max-w-[4rem] sm:max-w-[9rem]' : 'max-w-[9rem]'">{{ displayName }}</span>
                             <svg
                                 class="h-3.5 w-3.5 shrink-0 transition-transform duration-200"
                                 :class="{ 'rotate-180': menuOpen }"
@@ -232,7 +243,7 @@ export default {
 
                     <router-link
                         v-else
-                        to="/login"
+                        :to="loginTarget"
                         class="group inline-flex h-10 items-center justify-center gap-2 border-2 border-[var(--ink)] bg-[var(--accent)] px-5 font-mono text-sm font-bold uppercase tracking-wider text-[var(--paper)] shadow-ink transition-all hover:translate-x-[2px] hover:translate-y-[2px]"
                     >
                         登录

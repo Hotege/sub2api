@@ -1,6 +1,7 @@
 
 import { AUTH_KEYS, readAuthSession } from '../auth.js';
 import { apiGet, apiPost } from '../api.js';
+import { plazaAccess } from '../api/model-plaza.js';
 import {
     CONSOLE_HOME,
     visiblePage,
@@ -47,6 +48,7 @@ export default {
         },
 
         simpleMode() { return this.user?.run_mode === 'simple'; },
+        showPlaza() { return plazaAccess(this.settings, this.user && { user: this.user }) === 'allowed'; },
         activeItem() {
             const path = this.$route.meta.payment ? '/console/purchase' :
                 this.currentPath === '/console/mcp/authorize' ? '/console/mcp' : this.currentPath;
@@ -55,6 +57,7 @@ export default {
         denied() {
             if (this.$route.meta.requiresAdmin && !this.isAdmin) return '此管理页面仅对管理员开放。';
             if (this.settings.backend_mode_enabled && !this.isAdmin) return '本站仅开放管理后台。';
+            if (this.$route.meta.modelPlaza && this.showPlaza) return '';
             if (this.currentPath === '/console/profile' || this.currentPath === CONSOLE_HOME) return '';
             if (!this.activeItem) return '此功能未启用或当前账户不可用。';
             return '';
@@ -321,6 +324,7 @@ export default {
                                 console / {{ currentTitle }}
                             </p>
                             <div class="flex min-w-0 flex-wrap items-center gap-2 text-[11px] text-[var(--muted)]">
+                                <router-link v-if="showPlaza" to="/console/model-plaza" class="c-btn small" active-class="primary">模型广场</router-link>
                                 <announcement-center v-if="!settings.backend_mode_enabled || isAdmin" :key="user.id"/>
                                 <span class="break-all">{{ userLabel }}</span>
                                 <span v-if="isAdmin" class="border border-[var(--ink)] bg-[var(--acid)] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[var(--ink)]">admin</span>

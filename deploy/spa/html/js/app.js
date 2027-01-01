@@ -30,9 +30,9 @@ const App = {
         Footer, ConsoleToast, ConfirmDialog
     },
 
-    data: () => ({ siteBrand: { name: '' } }),
+    data: () => ({ siteBrand: { name: '' }, plaza: { settings: null } }),
     provide() {
-        return { siteBrand: this.siteBrand };
+        return { siteBrand: this.siteBrand, plaza: this.plaza };
     },
     computed: {
         displayBrand() {

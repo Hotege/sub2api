@@ -136,6 +136,50 @@ body:has(dialog.c-dialog[open]) { overflow: hidden; }
 .c-ann-body code { background: var(--paper-deep); padding: .15rem .3rem; }
 .c-toast { position: fixed; bottom: 1.5rem; right: 1.5rem; max-width: min(26rem, 90vw); z-index: 100; padding: .8rem 1rem; font-size: .9rem; background: var(--acid); overflow-wrap: anywhere; }
 .c-toast.error { color: white; background: var(--danger); }
+
+/* Standalone and embedded model plaza share the same pricing layout. */
+.plaza-public {
+    min-height: 75vh; padding: 2.5rem 1.25rem 4rem;
+    background: var(--paper) radial-gradient(var(--dot-ink) 1px, transparent 1px) 0 0 / 22px 22px;
+}
+.plaza-public .model-plaza { max-width: 68rem; margin-inline: auto; }
+.plaza-kicker { color: var(--accent); font: 700 .72rem/2 ui-monospace, monospace; letter-spacing: .22em; }
+.plaza-filters { display: grid; grid-template-columns: 2fr 1fr 1.4fr 1fr auto; gap: .8rem; align-items: end; }
+.plaza-filters .c-btn { min-height: 2.35rem; }
+.plaza-group { padding: 0; }
+.plaza-group header { padding: 1rem; border-left: .35rem solid var(--accent); }
+.plaza-group header p { margin-top: .5rem; font-size: .85rem; white-space: pre-line; }
+.plaza-special { background: var(--acid); }
+.plaza-note, .plaza-group .c-pager { padding: .75rem 1rem; border-top: 1px solid var(--ink-faint); font-size: .8rem; }
+.plaza-pricing { width: 100%; table-layout: fixed; text-align: left; font-size: .8rem; border-collapse: collapse; }
+.plaza-pricing :is(th,td) { padding: .7rem .85rem; vertical-align: middle; }
+.plaza-pricing thead { background: var(--paper-deep); border-block: 1px solid var(--ink); }
+.plaza-pricing thead th:first-child { width: 29%; }
+.plaza-pricing thead th:nth-child(2) { width: 20%; }
+.plaza-pricing thead th:last-child { width: 25%; }
+.plaza-pricing tbody + tbody { border-top: 1px solid var(--ink); }
+.plaza-pricing tbody th { border-right: 1px solid var(--ink-faint); }
+.plaza-pricing tbody th code { font-size: .88rem; font-weight: 700; }
+.plaza-pricing tbody:hover th { background: color-mix(in srgb, var(--acid) 28%, transparent); }
+.plaza-pricing tr + tr td { border-top: 1px solid var(--ink-faint); }
+.plaza-pricing td { background: var(--terminal); color: var(--accent); font: 650 .83rem/1.6 ui-monospace, monospace; }
+.plaza-pricing .plaza-reference td { color: color-mix(in srgb, var(--muted), var(--ink) 35%); background: var(--paper); font-weight: 400; }
+.plaza-tier { display: inline-block; margin-left: .4rem; padding-inline: .25rem; background: var(--paper-deep); color: var(--ink); font-size: .75rem; }
+.plaza-cache div { display: flex; flex-wrap: wrap; gap: .15rem .75rem; font-size: .75rem; }
+@media (max-width: 900px) {
+    .plaza-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .plaza-filters > :first-child { grid-column: 1 / -1; }
+    .plaza-pricing, .plaza-pricing tbody { display: block; }
+    .plaza-pricing thead { display: none; }
+    .plaza-pricing tbody { border-top: 1px solid var(--ink); }
+    .plaza-pricing tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .plaza-pricing tbody th { border-right: none; background: var(--paper-deep); }
+    .plaza-pricing :is(th,.plaza-rate,.plaza-cache,.plaza-request) { grid-column: 1 / -1; }
+    .plaza-pricing td { padding-block: .45rem; }
+    .plaza-pricing tr + tr td:not(.plaza-rate) { border-top: none; }
+    .plaza-pricing td[data-label]::before { content: attr(data-label); margin-right: .5rem; color: var(--ink); font-weight: 400; }
+    .plaza-cache div { display: inline-flex; }
+}
 @media (max-width: 640px) {
     .c-form { grid-template-columns: minmax(0,1fr); }
     .c-actions { gap: .5rem; }
